@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Repository\AppointmentRepository;
 use App\Repository\BillingPaymentRepository;
 use App\Repository\CashRegisterCloseRepository;
@@ -13,6 +14,7 @@ use App\Repository\PrescriptionRepository;
 use App\Repository\SoapNoteRepository;
 use App\Repository\VitalSignRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -154,9 +156,76 @@ final class ReportsController extends AbstractController
     }
 
     #[Route('/exportacion', name: 'app_reports_export', methods: ['GET'])]
-    public function exportIndex(): Response
-    {
-        return $this->render('reports/export.html.twig');
+    public function exportIndex(
+        PatientRepository $patientRepository,
+        AppointmentRepository $appointmentRepository,
+        BillingPaymentRepository $paymentRepository,
+        PrescriptionRepository $prescriptionRepository,
+        PharmacyItemRepository $pharmacyRepository,
+    ): Response {
+        return $this->render('reports/export.html.twig', [
+            'counts' => [
+                'pacientes' => $patientRepository->count([]),
+                'citas' => $appointmentRepository->count([]),
+                'cobros' => $paymentRepository->count([]),
+                'recetas' => $prescriptionRepository->count([]),
+                'farmacia' => $pharmacyRepository->count([]),
+            ],
+        ]);
+    }
+
+    #[Route('/exportar/{dataset}.xls', name: 'app_reports_export_excel', requirements: ['dataset' => 'pacientes|citas|cobros|recetas|farmacia'], methods: ['GET'])]
+    public function exportExcel(
+        string $dataset,
+        PatientRepository $patientRepository,
+        AppointmentRepository $appointmentRepository,
+        BillingPaymentRepository $paymentRepository,
+        PrescriptionRepository $prescriptionRepository,
+        PharmacyItemRepository $pharmacyRepository,
+        #[Autowire('%kernel.project_dir%')] string $projectDir,
+    ): Response {
+        $payload = $this->buildExportPayload(
+            $dataset,
+            $patientRepository,
+            $appointmentRepository,
+            $paymentRepository,
+            $prescriptionRepository,
+            $pharmacyRepository,
+            $projectDir,
+        );
+        $payload['isExcel'] = true;
+
+        $html = $this->renderView('reports/export_sheet.html.twig', $payload);
+        $filename = sprintf('sanuvela_%s_%s.xls', $dataset, date('Ymd_His'));
+
+        return new Response("\xEF\xBB\xBF".$html, Response::HTTP_OK, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => sprintf('attachment; filename="%s"', $filename),
+        ]);
+    }
+
+    #[Route('/imprimir/{dataset}', name: 'app_reports_export_print', requirements: ['dataset' => 'pacientes|citas|cobros|recetas|farmacia'], methods: ['GET'])]
+    public function exportPrint(
+        string $dataset,
+        PatientRepository $patientRepository,
+        AppointmentRepository $appointmentRepository,
+        BillingPaymentRepository $paymentRepository,
+        PrescriptionRepository $prescriptionRepository,
+        PharmacyItemRepository $pharmacyRepository,
+        #[Autowire('%kernel.project_dir%')] string $projectDir,
+    ): Response {
+        $payload = $this->buildExportPayload(
+            $dataset,
+            $patientRepository,
+            $appointmentRepository,
+            $paymentRepository,
+            $prescriptionRepository,
+            $pharmacyRepository,
+            $projectDir,
+        );
+        $payload['isExcel'] = false;
+
+        return $this->render('reports/export_sheet.html.twig', $payload);
     }
 
     #[Route('/exportar/{dataset}.csv', name: 'app_reports_export_csv', requirements: ['dataset' => 'pacientes|citas|cobros|recetas|farmacia'], methods: ['GET'])]
@@ -167,100 +236,33 @@ final class ReportsController extends AbstractController
         BillingPaymentRepository $paymentRepository,
         PrescriptionRepository $prescriptionRepository,
         PharmacyItemRepository $pharmacyRepository,
+        #[Autowire('%kernel.project_dir%')] string $projectDir,
     ): Response {
-        $filename = sprintf('sanuvela_%s_%s.csv', $dataset, date('Ymd_His'));
-
-        $response = new StreamedResponse(function () use (
+        $payload = $this->buildExportPayload(
             $dataset,
             $patientRepository,
             $appointmentRepository,
             $paymentRepository,
             $prescriptionRepository,
             $pharmacyRepository,
-        ): void {
+            $projectDir,
+        );
+        $filename = sprintf('sanuvela_%s_%s.csv', $dataset, date('Ymd_His'));
+
+        $response = new StreamedResponse(static function () use ($payload): void {
             $handle = fopen('php://output', 'w');
             if ($handle === false) {
                 return;
             }
 
-            // BOM UTF-8 para compatibilidad con Excel
             fwrite($handle, "\xEF\xBB\xBF");
-
-            match ($dataset) {
-                'pacientes' => (static function () use ($handle, $patientRepository): void {
-                    fputcsv($handle, ['NHC', 'Documento', 'Nombres', 'Apellidos', 'Teléfono', 'Correo', 'Activo']);
-                    foreach ($patientRepository->findBy([], ['id' => 'DESC']) as $p) {
-                        fputcsv($handle, [
-                            $p->getNhc() ?? '',
-                            $p->getDocumentNumber(),
-                            $p->getFirstName(),
-                            $p->getLastName(),
-                            $p->getPhone() ?? '',
-                            $p->getEmail() ?? '',
-                            $p->isActive() ? 'Sí' : 'No',
-                        ]);
-                    }
-                })(),
-                'citas' => (static function () use ($handle, $appointmentRepository): void {
-                    fputcsv($handle, ['ID', 'Paciente', 'Médico', 'Motivo', 'Fecha y hora', 'Estado']);
-                    foreach ($appointmentRepository->findBy([], ['id' => 'DESC']) as $a) {
-                        fputcsv($handle, [
-                            $a->getId(),
-                            $a->getPatient()?->getFullName() ?? '',
-                            $a->getDoctorName(),
-                            $a->getReason(),
-                            $a->getScheduledAt()->format('Y-m-d H:i'),
-                            $a->getStatus(),
-                        ]);
-                    }
-                })(),
-                'cobros' => (static function () use ($handle, $paymentRepository): void {
-                    fputcsv($handle, ['Recibo', 'Paciente', 'Concepto', 'Total', 'Copago', 'Medio de pago', 'Fecha']);
-                    foreach ($paymentRepository->findBy([], ['id' => 'DESC']) as $pay) {
-                        fputcsv($handle, [
-                            $pay->getReceiptNumber(),
-                            $pay->getPatient()?->getFullName() ?? '',
-                            $pay->getConcept(),
-                            number_format((float) $pay->getTotalAmount(), 2, '.', ''),
-                            number_format($pay->getCopayAmount(), 2, '.', ''),
-                            $pay->getPaymentMethod(),
-                            $pay->getPaidAt()->format('Y-m-d H:i'),
-                        ]);
-                    }
-                })(),
-                'recetas' => (static function () use ($handle, $prescriptionRepository): void {
-                    fputcsv($handle, ['Código', 'Paciente', 'Médico', 'Medicamento', 'Dosis', 'Frecuencia', 'Días', 'Validación', 'Fecha']);
-                    foreach ($prescriptionRepository->findBy([], ['id' => 'DESC']) as $rx) {
-                        fputcsv($handle, [
-                            $rx->getPrescriptionCode(),
-                            $rx->getPatient()?->getFullName() ?? '',
-                            $rx->getDoctorName(),
-                            $rx->getMedication(),
-                            $rx->getDosage(),
-                            $rx->getFrequency(),
-                            $rx->getDurationDays(),
-                            $rx->getValidationStatus(),
-                            $rx->getPrescribedAt()->format('Y-m-d'),
-                        ]);
-                    }
-                })(),
-                'farmacia' => (static function () use ($handle, $pharmacyRepository): void {
-                    fputcsv($handle, ['Código', 'Producto', 'Categoría', 'Presentación', 'Precio', 'Stock actual', 'Stock mínimo']);
-                    foreach ($pharmacyRepository->findBy([], ['id' => 'DESC']) as $item) {
-                        fputcsv($handle, [
-                            $item->getCode(),
-                            $item->getName(),
-                            $item->getCategory(),
-                            $item->getPresentation(),
-                            number_format($item->getUnitPrice(), 2, '.', ''),
-                            $item->getCurrentStock(),
-                            $item->getMinStock(),
-                        ]);
-                    }
-                })(),
-                default => null,
-            };
-
+            fputcsv($handle, $payload['headers']);
+            foreach ($payload['rows'] as $row) {
+                fputcsv($handle, $row);
+            }
+            if ($payload['totalsRow'] !== null) {
+                fputcsv($handle, $payload['totalsRow']);
+            }
             fclose($handle);
         });
 
@@ -268,5 +270,163 @@ final class ReportsController extends AbstractController
         $response->headers->set('Content-Disposition', sprintf('attachment; filename="%s"', $filename));
 
         return $response;
+    }
+
+    /**
+     * @return array{
+     *     dataset: string,
+     *     title: string,
+     *     generatedAt: string,
+     *     generatedBy: string,
+     *     logoBase64: string|null,
+     *     headers: list<string>,
+     *     rows: list<list<int|string>>,
+     *     totalsRow: list<int|string>|null
+     * }
+     */
+    private function buildExportPayload(
+        string $dataset,
+        PatientRepository $patientRepository,
+        AppointmentRepository $appointmentRepository,
+        BillingPaymentRepository $paymentRepository,
+        PrescriptionRepository $prescriptionRepository,
+        PharmacyItemRepository $pharmacyRepository,
+        string $projectDir,
+    ): array {
+        $user = $this->getUser();
+        $generatedBy = $user instanceof User && $user->getFullName()
+            ? $user->getFullName()
+            : ($user?->getUserIdentifier() ?? 'Sistema');
+
+        $logoPath = $projectDir.'/public/images/logos/sanuvela-horizontal-white-240.webp';
+        $logoBase64 = is_file($logoPath)
+            ? 'data:image/webp;base64,'.base64_encode((string) file_get_contents($logoPath))
+            : null;
+
+        $title = '';
+        $headers = [];
+        $rows = [];
+        $totalsRow = null;
+
+        switch ($dataset) {
+            case 'pacientes':
+                $title = 'PADRÓN DE PACIENTES';
+                $headers = ['N.°', 'NHC', 'Tipo Doc.', 'Documento', 'Nombres', 'Apellidos', 'Género', 'Teléfono', 'Correo Electrónico', 'Estado'];
+                foreach ($patientRepository->findBy([], ['id' => 'DESC']) as $idx => $p) {
+                    $rows[] = [
+                        $idx + 1,
+                        $p->getNhc() ?? 'Sin asignar',
+                        $p->getDocumentType(),
+                        $p->getDocumentNumber(),
+                        $p->getFirstName(),
+                        $p->getLastName(),
+                        $p->getGender(),
+                        $p->getPhone() ?: '—',
+                        $p->getEmail() ?: '—',
+                        $p->isActive() ? 'Activo' : 'Inactivo',
+                    ];
+                }
+                break;
+
+            case 'citas':
+                $title = 'AGENDA DE CITAS Y TURNOS';
+                $headers = ['N.°', 'Paciente', 'NHC / Doc.', 'Especialidad', 'Médico', 'Consultorio', 'Motivo', 'Fecha y Hora', 'Estado'];
+                foreach ($appointmentRepository->findBy([], ['id' => 'DESC']) as $idx => $a) {
+                    $p = $a->getPatient();
+                    $rows[] = [
+                        $idx + 1,
+                        $p?->getFullName() ?? '—',
+                        $p?->getNhc() ?? $p?->getDocumentNumber() ?? '—',
+                        $a->getSpecialty(),
+                        $a->getDoctorName(),
+                        $a->getRoom() ?: '—',
+                        $a->getReason() ?: 'Consulta externa',
+                        $a->getScheduledAt()->format('d/m/Y H:i'),
+                        $a->getStatus(),
+                    ];
+                }
+                break;
+
+            case 'cobros':
+                $title = 'REPORTE DE COBROS Y COPAGOS';
+                $headers = ['N.°', 'Recibo', 'Paciente', 'Concepto', 'Total (USD)', 'Copago (USD)', 'Medio de Pago', 'Cajero', 'Fecha y Hora'];
+                $sumTotal = 0.0;
+                $sumCopay = 0.0;
+                foreach ($paymentRepository->findBy([], ['id' => 'DESC']) as $idx => $pay) {
+                    $tot = (float) $pay->getTotalAmount();
+                    $cop = $pay->getCopayAmount();
+                    $sumTotal += $tot;
+                    $sumCopay += $cop;
+                    $rows[] = [
+                        $idx + 1,
+                        $pay->getReceiptNumber(),
+                        $pay->getPatient()?->getFullName() ?? '—',
+                        $pay->getConcept(),
+                        '$'.number_format($tot, 2),
+                        '$'.number_format($cop, 2),
+                        $pay->getPaymentMethod(),
+                        $pay->getCashierName(),
+                        $pay->getPaidAt()->format('d/m/Y H:i'),
+                    ];
+                }
+                $totalsRow = ['', '', '', 'TOTALES:', '$'.number_format($sumTotal, 2), '$'.number_format($sumCopay, 2), '', '', ''];
+                break;
+
+            case 'recetas':
+                $title = 'RECETAS ELECTRÓNICAS (e-Rx)';
+                $headers = ['N.°', 'Código RX', 'Paciente', 'Médico', 'Medicamento', 'Dosis', 'Frecuencia', 'Días', 'Validación', 'Firma .p12', 'Fecha'];
+                foreach ($prescriptionRepository->findBy([], ['id' => 'DESC']) as $idx => $rx) {
+                    $rows[] = [
+                        $idx + 1,
+                        $rx->getPrescriptionCode(),
+                        $rx->getPatient()?->getFullName() ?? '—',
+                        $rx->getDoctorName(),
+                        $rx->getMedication(),
+                        $rx->getDosage(),
+                        $rx->getFrequency(),
+                        $rx->getDurationDays(),
+                        $rx->getValidationStatus(),
+                        $rx->isDigitallySigned() ? ('Firmada: '.$rx->getDigitalSignerCn()) : 'Sin firma',
+                        $rx->getPrescribedAt()->format('d/m/Y'),
+                    ];
+                }
+                break;
+
+            case 'farmacia':
+                $title = 'INVENTARIO DE FARMACIA E INSUMOS';
+                $headers = ['N.°', 'Código', 'Producto', 'Categoría', 'Presentación', 'Precio Unit.', 'Stock Actual', 'Stock Mínimo', 'Valorización', 'Estado Stock'];
+                $sumStock = 0;
+                $sumValue = 0.0;
+                foreach ($pharmacyRepository->findBy([], ['id' => 'DESC']) as $idx => $item) {
+                    $val = $item->getUnitPrice() * $item->getCurrentStock();
+                    $sumStock += $item->getCurrentStock();
+                    $sumValue += $val;
+                    $rows[] = [
+                        $idx + 1,
+                        $item->getCode(),
+                        $item->getName(),
+                        $item->getCategory(),
+                        $item->getPresentation(),
+                        '$'.number_format($item->getUnitPrice(), 2),
+                        $item->getCurrentStock(),
+                        $item->getMinStock(),
+                        '$'.number_format($val, 2),
+                        $item->getCurrentStock() <= $item->getMinStock() ? 'Stock Bajo' : 'Normal',
+                    ];
+                }
+                $totalsRow = ['', '', '', '', '', 'TOTALES:', $sumStock, '', '$'.number_format($sumValue, 2), ''];
+                break;
+        }
+
+        return [
+            'dataset' => $dataset,
+            'title' => $title,
+            'generatedAt' => date('d/m/Y H:i'),
+            'generatedBy' => $generatedBy,
+            'logoBase64' => $logoBase64,
+            'headers' => $headers,
+            'rows' => $rows,
+            'totalsRow' => $totalsRow,
+        ];
     }
 }

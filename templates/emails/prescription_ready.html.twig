@@ -1,0 +1,42 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block email_title %}Receta médica {{ prescriptionCode }} | Sanuvela{% endblock %}
+
+{% block email_badge %}
+    <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#ede9fe;color:#5b21b6;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+        Receta Electrónica (e-Rx)
+    </div>
+{% endblock %}
+
+{% block email_heading %}Receta N.º {{ prescriptionCode }}{% endblock %}
+
+{% block email_body %}
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#334155;">
+        Estimado/a <strong>{{ patientName }}</strong>, su receta médica ha sido emitida y registrada en su historia clínica:
+    </p>
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:18px;">
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;width:42%;">Médico prescriptor</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;text-align:right;">{{ doctorName }}</td>
+        </tr>
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Medicamento</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0c2d48;font-weight:700;border-bottom:1px solid #e2e8f0;text-align:right;">{{ medication }}</td>
+        </tr>
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Dosis y frecuencia</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;text-align:right;">{{ dosage }} · {{ frequency }}</td>
+        </tr>
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;">Duración</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:600;text-align:right;">{{ duration }}</td>
+        </tr>
+    </table>
+
+    {% if instructions %}
+        <div style="background-color:#f8fafc;border-left:4px solid #0c2d48;padding:12px 14px;border-radius:4px;font-size:13px;line-height:1.5;color:#334155;">
+            <strong>Indicaciones:</strong> {{ instructions }}
+        </div>
+    {% endif %}
+{% endblock %}

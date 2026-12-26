@@ -1603,3 +1603,59 @@ body {
     color: #cbd5e1;
     border-color: #334155;
 }
+
+.table-pagination-footer .page-link {
+    color: #0c2d48;
+    border-color: #e2e8f0;
+    font-weight: 500;
+}
+
+.table-pagination-footer .page-link:hover {
+    background-color: #f1f5f9;
+    color: #0369a1;
+}
+
+.table-pagination-footer .page-item.active .page-link {
+    background-color: #0369a1;
+    border-color: #0369a1;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.table-pagination-footer .page-item.disabled .page-link {
+    color: #94a3b8;
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+}
+
+[data-theme="dark"] .table-pagination-footer {
+    background-color: #0f172a !important;
+    border-top-color: #1e293b !important;
+}
+
+[data-theme="dark"] .table-pagination-footer .text-dark {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .table-pagination-footer .page-link {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .table-pagination-footer .page-link:hover {
+    background-color: #334155;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .table-pagination-footer .page-item.active .page-link {
+    background-color: #0369a1;
+    border-color: #0369a1;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .table-pagination-footer .page-item.disabled .page-link {
+    background-color: #0f172a;
+    border-color: #1e293b;
+    color: #475569;
+}

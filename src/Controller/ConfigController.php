@@ -12,6 +12,7 @@ use App\Repository\ClinicalCatalogItemRepository;
 use App\Repository\ClinicLocationRepository;
 use App\Repository\DoctorProfileRepository;
 use App\Service\AuditLogger;
+use App\Service\ClinicMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -286,6 +287,62 @@ final class ConfigController extends AbstractController
         }
 
         return $this->redirectToRoute($route);
+    }
+
+    #[Route('/correos/{type}', name: 'app_config_email_preview', defaults: ['type' => 'pago'], methods: ['GET'])]
+    public function emailPreview(string $type, ClinicMailer $clinicMailer): Response
+    {
+        $now = new \DateTimeImmutable();
+
+        $emailHtml = match ($type) {
+            'cita' => $clinicMailer->renderTemplate('emails/appointment_notification.html.twig', [
+                'patientName' => 'Valentina Vega Rodríguez',
+                'scheduledAt' => $now->modify('+1 day 10:30'),
+                'doctorName' => 'Dr. Carlos Mendoza',
+                'specialty' => 'Medicina Interna',
+                'room' => 'Consultorio 204 · Sede Matriz',
+                'status' => 'Confirmada',
+            ]),
+            'receta' => $clinicMailer->renderTemplate('emails/prescription_ready.html.twig', [
+                'prescriptionCode' => 'RX-2026-0418',
+                'patientName' => 'Valentina Vega Rodríguez',
+                'doctorName' => 'Dr. Carlos Mendoza',
+                'medication' => 'Losartán 50 mg',
+                'dosage' => '1 tableta',
+                'frequency' => 'Cada 24 horas',
+                'duration' => '30 días',
+                'instructions' => 'Tomar en la mañana con abundante agua.',
+            ]),
+            'general' => $clinicMailer->renderTemplate('emails/general_notification.html.twig', [
+                'recipientName' => 'Valentina Vega Rodríguez',
+                'title' => 'Resultados de laboratorio disponibles',
+                'category' => 'Laboratorio',
+                'message' => 'Sus exámenes clínicos ya fueron validados por nuestro equipo y se encuentran disponibles en recepción.',
+                'details' => [
+                    'Orden' => 'LAB-2026-0912',
+                    'Fecha de validación' => $now->format('d/m/Y H:i'),
+                    'Sede' => 'Sede Matriz',
+                ],
+                'ctaLabel' => 'Ingresar al sistema',
+                'ctaUrl' => $this->generateUrl('app_home', [], \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL),
+            ]),
+            default => $clinicMailer->renderTemplate('emails/payment_confirmation.html.twig', [
+                'receiptNumber' => 'COB-2026-1000',
+                'patientName' => 'Valentina Vega Rodríguez',
+                'paidAt' => $now,
+                'concept' => 'Consulta médica ambulatoria',
+                'copayAmount' => 17.00,
+                'paymentMethod' => 'Tarjeta / Transferencia',
+                'totalAmount' => 65.00,
+            ]),
+        };
+
+        $activeType = in_array($type, ['pago', 'cita', 'receta', 'general'], true) ? $type : 'pago';
+
+        return $this->render('config/email_preview.html.twig', [
+            'activeType' => $activeType,
+            'emailHtml' => $emailHtml,
+        ]);
     }
 
     private function renderFormResponse(

@@ -1,0 +1,38 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Plantillas de correo | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <div class="small text-muted mb-1">
+            <span>Configuración</span>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Correos electrónicos</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Plantillas de correo electrónico</h1>
+        <p class="text-muted small mb-0">Vista previa del formato corporativo para notificaciones de pago, cita, receta y avisos generales.</p>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {{ activeType == 'pago' ? 'active font-weight-bold' : '' }}" href="{{ path('app_config_email_preview', { type: 'pago' }) }}">Confirmación de pago</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ activeType == 'cita' ? 'active font-weight-bold' : '' }}" href="{{ path('app_config_email_preview', { type: 'cita' }) }}">Recordatorio de cita</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ activeType == 'receta' ? 'active font-weight-bold' : '' }}" href="{{ path('app_config_email_preview', { type: 'receta' }) }}">Receta (e-Rx)</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ activeType == 'general' ? 'active font-weight-bold' : '' }}" href="{{ path('app_config_email_preview', { type: 'general' }) }}">Notificación general</a>
+    </li>
+</ul>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <iframe title="Vista previa de correo electrónico" srcdoc="{{ emailHtml|e('html_attr') }}" style="width:100%;min-height:640px;border:0;border-radius:0.5rem;"></iframe>
+    </div>
+</div>
+{% endblock %}

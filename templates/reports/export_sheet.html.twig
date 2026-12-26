@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }} | Sanuvela</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #0f172a;
+            margin: 24px;
+            font-size: 12px;
+        }
+        .toolbar {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            border: 0;
+            cursor: pointer;
+        }
+        .btn-primary { background: #0369a1; color: #ffffff; }
+        .btn-secondary { background: #64748b; color: #ffffff; }
+        .header-banner {
+            background-color: #0c2d48;
+            color: #ffffff;
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .meta-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            background: #f8fafc;
+            font-size: 11px;
+        }
+        .data-table {
+            margin-top: 12px;
+        }
+        .data-table th {
+            background-color: #0369a1;
+            color: #ffffff;
+            font-weight: 700;
+            text-align: left;
+            padding: 8px 10px;
+            border: 1px solid #0c2d48;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .data-table td {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: middle;
+        }
+        .data-table tbody tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+        .totals-row td {
+            background-color: #e0f2fe !important;
+            font-weight: 700;
+            color: #0c2d48;
+            border-top: 2px solid #0369a1;
+        }
+        @media print {
+            .toolbar { display: none; }
+            body { margin: 10px; }
+        }
+    </style>
+</head>
+<body>
+    {% if not isExcel %}
+        <div class="toolbar">
+            <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+            <a href="{{ path('app_reports_export_excel', { dataset: dataset }) }}" class="btn btn-primary">Descargar Excel (.xls)</a>
+            <a href="{{ path('app_reports_export') }}" class="btn btn-secondary">Volver</a>
+        </div>
+    {% endif %}
+
+    <table class="header-banner" style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td style="border: 0; padding: 10px 14px; background-color: #0c2d48; color: #ffffff;">
+                {% if logoBase64 %}
+                    <img src="{{ logoBase64 }}" alt="Sanuvela" height="34" style="vertical-align: middle;">
+                {% else %}
+                    <strong style="font-size: 18px; color: #ffffff;">SANUVELA CLÍNICA</strong>
+                {% endif %}
+            </td>
+            <td style="border: 0; padding: 10px 14px; background-color: #0c2d48; color: #ffffff; text-align: right;">
+                <div style="font-size: 15px; font-weight: 700;">{{ title }}</div>
+                <div style="font-size: 11px; color: #bae6fd;">Sistema de Gestión Clínica</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="meta-table">
+        <tr>
+            <td><strong>Fecha de emisión:</strong> {{ generatedAt }}</td>
+            <td><strong>Generado por:</strong> {{ generatedBy }}</td>
+            <td><strong>Total de registros:</strong> {{ rows|length }}</td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                {% for header in headers %}
+                    <th>{{ header }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    {% for cell in row %}
+                        <td>{{ cell }}</td>
+                    {% endfor %}
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="{{ headers|length }}" style="text-align: center; color: #64748b; padding: 16px;">No hay registros disponibles.</td>
+                </tr>
+            {% endfor %}
+            {% if totalsRow %}
+                <tr class="totals-row">
+                    {% for cell in totalsRow %}
+                        <td>{{ cell }}</td>
+                    {% endfor %}
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</body>
+</html>

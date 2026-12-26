@@ -1,0 +1,44 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block email_title %}Comprobante de pago {{ receiptNumber }} | Sanuvela{% endblock %}
+
+{% block email_badge %}
+    <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#dcfce7;color:#166534;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+        Confirmación de pago
+    </div>
+{% endblock %}
+
+{% block email_heading %}Recibo N.º {{ receiptNumber }}{% endblock %}
+
+{% block email_body %}
+    <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#334155;">
+        Estimado/a <strong>{{ patientName }}</strong>, confirmamos el registro exitoso de su pago en caja. A continuación detallamos el comprobante:
+    </p>
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:18px;">
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;width:42%;">Fecha y hora</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;text-align:right;">{{ paidAt|date('d/m/Y H:i') }}</td>
+        </tr>
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Concepto</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;text-align:right;">{{ concept }}</td>
+        </tr>
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Copago</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;text-align:right;">${{ copayAmount|number_format(2) }}</td>
+        </tr>
+        <tr>
+            <td style="padding:10px 14px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Medio de pago</td>
+            <td style="padding:10px 14px;font-size:13px;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;text-align:right;">{{ paymentMethod }}</td>
+        </tr>
+        <tr>
+            <td style="padding:12px 14px;font-size:14px;color:#0c2d48;font-weight:700;background-color:#e0f2fe;">Total pagado</td>
+            <td style="padding:12px 14px;font-size:16px;color:#0c2d48;font-weight:700;background-color:#e0f2fe;text-align:right;">${{ totalAmount|number_format(2) }}</td>
+        </tr>
+    </table>
+
+    <p style="margin:0;font-size:13px;line-height:1.5;color:#64748b;">
+        Conserve este correo como respaldo de su atención. Gracias por confiar su salud en Sanuvela Clínica.
+    </p>
+{% endblock %}
