@@ -14,19 +14,42 @@ export default class extends Controller {
     ];
 
     connect() {
-        if (this.hasAlertTarget) {
-            this.alertTimer = setTimeout(() => {
-                this.alertTargets.forEach((alert) => {
-                    alert.classList.add('d-none');
-                });
-            }, 5000);
-        }
+        this.scheduleErrorAutoHide();
     }
 
     disconnect() {
-        if (this.alertTimer) {
-            clearTimeout(this.alertTimer);
+        if (this.errorTimer) {
+            clearTimeout(this.errorTimer);
         }
+    }
+
+    scheduleErrorAutoHide() {
+        const hasVisibleErrors =
+            this.hasAlertTarget ||
+            this.element.querySelector('.invalid-feedback:not(.d-none), .is-invalid');
+
+        if (!hasVisibleErrors) {
+            return;
+        }
+
+        if (this.errorTimer) {
+            clearTimeout(this.errorTimer);
+        }
+
+        this.errorTimer = setTimeout(() => {
+            this.alertTargets.forEach((alert) => {
+                alert.classList.add('d-none');
+            });
+
+            this.element.querySelectorAll('.invalid-feedback').forEach((feedback) => {
+                feedback.classList.remove('d-block');
+                feedback.classList.add('d-none');
+            });
+
+            this.element.querySelectorAll('.is-invalid').forEach((input) => {
+                input.classList.remove('is-invalid');
+            });
+        }, 5000);
     }
 
     togglePassword(event) {
@@ -97,6 +120,7 @@ export default class extends Controller {
 
         if (!valid) {
             event.preventDefault();
+            this.scheduleErrorAutoHide();
         }
     }
 
@@ -107,6 +131,7 @@ export default class extends Controller {
             this.termsErrorTarget.classList.toggle('d-none', termsOk);
             if (!termsOk) {
                 event.preventDefault();
+                this.scheduleErrorAutoHide();
             }
         }
     }
