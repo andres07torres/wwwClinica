@@ -1,0 +1,12 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Editar seguro' : 'Nuevo seguro' }} | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+    <div class="card border-0 shadow-sm" style="max-width: 720px;">
+        <div class="card-body p-4">
+            <h1 class="h4 font-weight-bold mb-3">{{ isEdit ? 'Editar seguro' : 'Registrar seguro o convenio' }}</h1>
+            {% include 'admission/partials/insurance_form.html.twig' with { isModal: false } %}
+        </div>
+    </div>
+{% endblock %}

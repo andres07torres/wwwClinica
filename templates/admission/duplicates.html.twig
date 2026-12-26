@@ -1,0 +1,111 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Fusión de duplicados | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Admisión y Pacientes</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Fusión de duplicados</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Fusión de duplicados</h1>
+            <p class="text-muted small mb-0">
+                Detecta documentos repetidos y unifica consentimientos y seguros en la ficha principal.
+            </p>
+        </div>
+
+        <a
+            href="{{ path('app_admission_duplicates_merge') }}"
+            class="btn btn-clinic btn-sm"
+            data-modal-url="{{ path('app_admission_duplicates_merge') }}"
+            data-modal-title="Fusionar fichas de pacientes"
+            data-action="click->modal-form#open"
+        >
+            Fusionar fichas
+        </a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
+            <span class="small font-weight-bold text-muted">Coincidencias detectadas por documento</span>
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center"
+                data-table-refresh-target="button"
+                data-action="click->table-refresh#refresh"
+                title="Actualizar tabla"
+                aria-label="Actualizar tabla"
+            >
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <polyline points="1 20 1 14 7 14"/>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Documento</th>
+                        <th class="small text-uppercase text-muted border-top-0">Fichas encontradas</th>
+                        <th class="small text-uppercase text-muted border-top-0">Coincidencias</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for group in duplicateGroups %}
+                        <tr>
+                            <td class="align-middle font-weight-bold text-dark">{{ group[0].documentNumber }}</td>
+                            <td class="align-middle">
+                                {% for item in group %}
+                                    <span class="badge badge-clinic-neutral mr-1">
+                                        {{ item.fullName }} ({{ item.nhc ?? 'Sin NHC' }})
+                                    </span>
+                                {% endfor %}
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge badge-clinic-warning">{{ group|length }} fichas</span>
+                            </td>
+                            <td class="align-middle text-right">
+                                <a
+                                    href="{{ path('app_admission_duplicates_merge', { primary: group[0].id, duplicate: group[1].id }) }}"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    data-modal-url="{{ path('app_admission_duplicates_merge', { primary: group[0].id, duplicate: group[1].id }) }}"
+                                    data-modal-title="Fusionar fichas duplicadas"
+                                    data-action="click->modal-form#open"
+                                >
+                                    Fusionar
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No se detectaron fichas duplicadas.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

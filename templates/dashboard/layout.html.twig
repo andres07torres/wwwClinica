@@ -68,12 +68,12 @@
             <div class="sidebar-section-title">Módulos clínicos</div>
 
             {{ nav.module_menu('menuAdmision', 'Admisión y Pacientes', [
-                'Ficha demográfica',
-                'Fusión de duplicados',
-                'Consentimientos',
-                'Seguros y convenios',
-                'Número de historia (NHC)'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>') }}
+                { label: 'Ficha demográfica', href: path('app_admission_patients'), active: app.request.attributes.get('_route') in ['app_admission_patients', 'app_admission_patient_new', 'app_admission_patient_edit'] },
+                { label: 'Fusión de duplicados', href: path('app_admission_duplicates'), active: app.request.attributes.get('_route') == 'app_admission_duplicates' },
+                { label: 'Consentimientos', href: path('app_admission_consents'), active: app.request.attributes.get('_route') in ['app_admission_consents', 'app_admission_consent_new'] },
+                { label: 'Seguros y convenios', href: path('app_admission_insurances'), active: app.request.attributes.get('_route') in ['app_admission_insurances', 'app_admission_insurance_new', 'app_admission_insurance_edit'] },
+                { label: 'Número de historia (NHC)', href: path('app_admission_nhc'), active: app.request.attributes.get('_route') in ['app_admission_nhc', 'app_admission_nhc_assign'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>', app.request.attributes.get('_route') starts with 'app_admission_') }}
 
             {{ nav.module_menu('menuAgenda', 'Agenda y Citas', [
                 'Horarios y bloqueos',

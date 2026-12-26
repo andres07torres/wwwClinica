@@ -1,0 +1,14 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Editar ficha demográfica' : 'Nuevo paciente' }} | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+    <div class="card border-0 shadow-sm" style="max-width: 780px;">
+        <div class="card-body p-4">
+            <h1 class="h4 font-weight-bold mb-3">
+                {{ isEdit ? 'Editar ficha demográfica' : 'Registrar nuevo paciente' }}
+            </h1>
+            {% include 'admission/partials/patient_form.html.twig' with { isModal: false } %}
+        </div>
+    </div>
+{% endblock %}
