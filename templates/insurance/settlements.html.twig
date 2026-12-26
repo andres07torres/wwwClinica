@@ -1,0 +1,86 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Liquidaciones | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Seguros y Convenios</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Liquidaciones</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Liquidaciones a aseguradoras</h1>
+            <p class="text-muted small mb-0">Lotes de facturación por convenio, montos aprobados y estado de pago.</p>
+        </div>
+
+        <a href="{{ path('app_insurance_settlements_new') }}" class="btn btn-clinic btn-sm" data-modal-url="{{ path('app_insurance_settlements_new') }}" data-modal-title="Nueva liquidación" data-action="click->modal-form#open">
+            Nueva liquidación
+        </a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+            {% include 'admission/partials/table_search.html.twig' with {
+                action: path('app_insurance_settlements'),
+                search: search,
+                placeholder: 'Buscar por código LIQ, aseguradora o periodo...',
+                ariaLabel: 'Buscar liquidación'
+            } %}
+
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Lote</th>
+                        <th class="small text-uppercase text-muted border-top-0">Aseguradora y periodo</th>
+                        <th class="small text-uppercase text-muted border-top-0">Atenciones</th>
+                        <th class="small text-uppercase text-muted border-top-0">Facturado / Aprobado</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in settlements %}
+                        <tr>
+                            <td class="align-middle"><span class="badge badge-clinic-info">{{ s.settlementCode }}</span></td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ s.plan.insurerName }} &mdash; {{ s.plan.planName }}</div>
+                                <div class="text-muted">{{ s.periodLabel }} &middot; {{ s.createdBy }}</div>
+                            </td>
+                            <td class="align-middle small text-dark">{{ s.claimCount }}</td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">${{ s.billedAmount|number_format(2) }}</div>
+                                <div class="text-muted">Aprobado: ${{ s.approvedAmount|number_format(2) }}</div>
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge {{ s.status == 'Pagada' ? 'badge-clinic-success' : 'badge-clinic-warning' }}">
+                                    {{ s.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay liquidaciones registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

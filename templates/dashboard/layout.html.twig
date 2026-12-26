@@ -141,12 +141,12 @@
             ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>', app.request.attributes.get('_route') starts with 'app_billing_') }}
 
             {{ nav.module_menu('menuSeguros', 'Seguros y Convenios', [
-                'Aseguradoras y planes',
-                'Elegibilidad',
-                'Autorizaciones previas',
-                'Liquidaciones',
-                'Glosas y cartera'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>') }}
+                { label: 'Aseguradoras y planes', href: path('app_insurance_plans'), active: app.request.attributes.get('_route') in ['app_insurance_plans', 'app_insurance_plans_new'] },
+                { label: 'Elegibilidad', href: path('app_insurance_eligibility'), active: app.request.attributes.get('_route') in ['app_insurance_eligibility', 'app_insurance_eligibility_new'] },
+                { label: 'Autorizaciones previas', href: path('app_insurance_authorizations'), active: app.request.attributes.get('_route') in ['app_insurance_authorizations', 'app_insurance_authorizations_new'] },
+                { label: 'Liquidaciones', href: path('app_insurance_settlements'), active: app.request.attributes.get('_route') in ['app_insurance_settlements', 'app_insurance_settlements_new'] },
+                { label: 'Glosas y cartera', href: path('app_insurance_glosas'), active: app.request.attributes.get('_route') in ['app_insurance_glosas', 'app_insurance_glosas_new'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>', app.request.attributes.get('_route') starts with 'app_insurance_') }}
 
             {{ nav.module_menu('menuFarmacia', 'Farmacia e Inventarios', [
                 'Catálogo',
