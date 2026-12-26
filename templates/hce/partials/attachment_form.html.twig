@@ -1,0 +1,28 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-7">
+            {{ form_label(form.patient) }}
+            {{ form_widget(form.patient, { attr: { class: 'form-control' ~ (form.patient.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.patient.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.patient) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-5">
+            {{ form_label(form.category) }}
+            {{ form_widget(form.category, { attr: { class: 'form-control' } }) }}
+        </div>
+    </div>
+    <div class="form-group">
+        {{ form_label(form.title) }}
+        {{ form_widget(form.title, { attr: { class: 'form-control' ~ (form.title.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.title.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.title) }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.attachmentFile) }}
+        {{ form_widget(form.attachmentFile, { attr: { class: 'form-control-file' ~ (form.attachmentFile.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.attachmentFile.vars.errors|length %}<div class="invalid-feedback d-block">{{ form_errors(form.attachmentFile) }}</div>{% endif %}
+    </div>
+    <div class="form-group mb-3">
+        {{ form_label(form.notes) }}
+        {{ form_widget(form.notes, { attr: { class: 'form-control' } }) }}
+    </div>
+    {% include 'hce/partials/form_actions.html.twig' %}
+{{ form_end(form) }}

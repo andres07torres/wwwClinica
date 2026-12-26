@@ -1,0 +1,12 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}{{ pageTitle }} | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+    <div class="card border-0 shadow-sm" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <h1 class="h4 font-weight-bold mb-3">{{ pageTitle }}</h1>
+            {% include partialTemplate with { isModal: false } %}
+        </div>
+    </div>
+{% endblock %}

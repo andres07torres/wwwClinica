@@ -1,0 +1,107 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Firma y cierre | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+    <div class="mb-3">
+        <div class="small text-muted mb-1">
+            <span>Historia Clínica (HCE)</span>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Firma y cierre</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Firma y cierre</h1>
+        <p class="text-muted small mb-0">Validación, firma electrónica y cierre definitivo de anamnesis y notas SOAP.</p>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
+            <span class="small font-weight-bold text-muted">Registros clínicos para firma y cierre</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Tipo</th>
+                        <th class="small text-uppercase text-muted border-top-0">Paciente</th>
+                        <th class="small text-uppercase text-muted border-top-0">Médico / Fecha</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in anamneses %}
+                        <tr>
+                            <td class="align-middle"><span class="badge badge-clinic-info">Anamnesis</span></td>
+                            <td class="align-middle">
+                                <div class="font-weight-bold text-dark">{{ item.patient.fullName }}</div>
+                                <div class="small text-muted">{{ item.chiefComplaint }}</div>
+                            </td>
+                            <td class="align-middle small text-muted">{{ item.doctorName }} &middot; {{ item.recordedAt|date('d/m/Y H:i') }}</td>
+                            <td class="align-middle">
+                                <span class="badge {{ item.isSigned ? 'badge-clinic-success' : 'badge-clinic-warning' }}">
+                                    {{ item.isSigned ? 'Firmado' : 'Pendiente' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-right">
+                                {% if not item.isSigned %}
+                                    <form method="post" action="{{ path('app_hce_signoff_sign') }}" class="d-inline">
+                                        <input type="hidden" name="type" value="anamnesis">
+                                        <input type="hidden" name="id" value="{{ item.id }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('sign_hce_anamnesis_' ~ item.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-clinic">Firmar y cerrar</button>
+                                    </form>
+                                {% else %}
+                                    <span class="small text-muted">{{ item.signedBy }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                    {% for note in soapNotes %}
+                        <tr>
+                            <td class="align-middle"><span class="badge badge-clinic-neutral">SOAP</span></td>
+                            <td class="align-middle">
+                                <div class="font-weight-bold text-dark">{{ note.patient.fullName }}</div>
+                                <div class="small text-muted text-truncate" style="max-width: 260px;">{{ note.assessment }}</div>
+                            </td>
+                            <td class="align-middle small text-muted">{{ note.doctorName }} &middot; {{ note.recordedAt|date('d/m/Y H:i') }}</td>
+                            <td class="align-middle">
+                                <span class="badge {{ note.isSigned ? 'badge-clinic-success' : 'badge-clinic-warning' }}">
+                                    {{ note.isSigned ? 'Firmado' : 'Pendiente' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-right">
+                                {% if not note.isSigned %}
+                                    <form method="post" action="{{ path('app_hce_signoff_sign') }}" class="d-inline">
+                                        <input type="hidden" name="type" value="soap">
+                                        <input type="hidden" name="id" value="{{ note.id }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('sign_hce_soap_' ~ note.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-clinic">Firmar y cerrar</button>
+                                    </form>
+                                {% else %}
+                                    <span class="small text-muted">{{ note.signedBy }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                    {% if anamneses is empty and soapNotes is empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay registros clínicos para firmar.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-group">
+        {{ form_label(form.name) }}
+        {{ form_widget(form.name, { attr: { class: 'form-control' ~ (form.name.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.name.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.name) }}</div>{% endif %}
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.specialty) }}
+            {{ form_widget(form.specialty, { attr: { class: 'form-control' ~ (form.specialty.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.specialty.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.specialty) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.category) }}
+            {{ form_widget(form.category, { attr: { class: 'form-control' } }) }}
+        </div>
+    </div>
+    <div class="form-group">
+        {{ form_label(form.content) }}
+        {{ form_widget(form.content, { attr: { class: 'form-control' ~ (form.content.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.content.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.content) }}</div>{% endif %}
+    </div>
+    <div class="form-group mb-3">
+        <div class="custom-control custom-checkbox">
+            {{ form_widget(form.isActive, { attr: { class: 'custom-control-input' } }) }}
+            {{ form_label(form.isActive, null, { label_attr: { class: 'custom-control-label' } }) }}
+        </div>
+    </div>
+    {% include 'hce/partials/form_actions.html.twig' %}
+{{ form_end(form) }}

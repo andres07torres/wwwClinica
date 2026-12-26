@@ -1,0 +1,8 @@
+<div class="d-flex justify-content-center align-items-center pt-3 border-top">
+    <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+    {% if isModal|default(false) %}
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+    {% else %}
+        <a href="{{ path(cancelRoute) }}" class="btn btn-secondary">Cancelar</a>
+    {% endif %}
+</div>

@@ -1,0 +1,29 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.patient) }}
+            {{ form_widget(form.patient, { attr: { class: 'form-control' ~ (form.patient.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.patient.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.patient) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.doctorName) }}
+            {{ form_widget(form.doctorName, { attr: { class: 'form-control' ~ (form.doctorName.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.doctorName.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.doctorName) }}</div>{% endif %}
+        </div>
+    </div>
+    <div class="form-group">
+        {{ form_label(form.chiefComplaint) }}
+        {{ form_widget(form.chiefComplaint, { attr: { class: 'form-control' ~ (form.chiefComplaint.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.chiefComplaint.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.chiefComplaint) }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.currentIllness) }}
+        {{ form_widget(form.currentIllness, { attr: { class: 'form-control' ~ (form.currentIllness.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.currentIllness.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.currentIllness) }}</div>{% endif %}
+    </div>
+    <div class="form-group mb-3">
+        {{ form_label(form.systemsReview) }}
+        {{ form_widget(form.systemsReview, { attr: { class: 'form-control' } }) }}
+    </div>
+    {% include 'hce/partials/form_actions.html.twig' %}
+{{ form_end(form) }}
