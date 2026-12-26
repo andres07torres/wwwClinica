@@ -8,10 +8,16 @@ export default class extends Controller {
     };
 
     connect() {
+        const cached = this.readCache();
+        if (cached) {
+            this.render(cached.total || 0, cached.items || []);
+            return;
+        }
+
         this.load();
     }
 
-    async load() {
+    async load(force = false) {
         if (!this.hasUrlValue) {
             return;
         }
@@ -25,9 +31,34 @@ export default class extends Controller {
             }
 
             const data = await response.json();
+            this.writeCache(data);
             this.render(data.total || 0, data.items || []);
         } catch {
             // Keep existing state on network failure
+        }
+    }
+
+    readCache() {
+        try {
+            const raw = sessionStorage.getItem('sanuvela_notif_cache');
+            if (!raw) {
+                return null;
+            }
+            const parsed = JSON.parse(raw);
+            if (Date.now() - parsed.ts > 20000) {
+                return null;
+            }
+            return parsed.data;
+        } catch {
+            return null;
+        }
+    }
+
+    writeCache(data) {
+        try {
+            sessionStorage.setItem('sanuvela_notif_cache', JSON.stringify({ ts: Date.now(), data }));
+        } catch {
+            // Ignore storage quota errors
         }
     }
 
@@ -61,7 +92,10 @@ export default class extends Controller {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
             });
             if (response.ok) {
-                await this.load();
+                try {
+                    sessionStorage.removeItem('sanuvela_notif_cache');
+                } catch {}
+                await this.load(true);
             }
         } catch {
             // Ignore network error
