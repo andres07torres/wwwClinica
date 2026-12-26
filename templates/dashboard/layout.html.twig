@@ -114,12 +114,12 @@
             ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>', app.request.attributes.get('_route') starts with 'app_rx_') }}
 
             {{ nav.module_menu('menuLaboratorio', 'Laboratorio e Imágenes', [
-                'Órdenes de exámenes',
-                'Toma de muestras',
-                'Resultados',
-                'Visor DICOM / PACS',
-                'Alertas críticas'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>') }}
+                { label: 'Órdenes de exámenes', href: path('app_lab_index'), active: app.request.attributes.get('_route') in ['app_lab_index', 'app_lab_new'] },
+                { label: 'Toma de muestras', href: path('app_lab_samples'), active: app.request.attributes.get('_route') in ['app_lab_samples', 'app_lab_collect_sample'] },
+                { label: 'Resultados', href: path('app_lab_results'), active: app.request.attributes.get('_route') in ['app_lab_results', 'app_lab_record_result'] },
+                { label: 'Visor DICOM / PACS', href: path('app_lab_dicom'), active: app.request.attributes.get('_route') in ['app_lab_dicom', 'app_lab_dicom_update', 'app_lab_dicom_viewer'] },
+                { label: 'Alertas críticas', href: path('app_lab_alerts'), active: app.request.attributes.get('_route') == 'app_lab_alerts' }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>', app.request.attributes.get('_route') starts with 'app_lab_') }}
 
             {{ nav.module_menu('menuEnfermeria', 'Enfermería y Triaje', [
                 'Signos vitales',

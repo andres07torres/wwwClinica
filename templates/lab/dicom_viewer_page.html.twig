@@ -1,0 +1,16 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Visor DICOM / PACS ({{ study.orderCode }}) | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 font-weight-bold text-dark mb-0">Visor DICOM / PACS &mdash; {{ study.orderCode }}</h1>
+    <a href="{{ path('app_lab_dicom') }}" class="btn btn-sm btn-secondary">Volver</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        {% include 'lab/partials/dicom_viewer.html.twig' with { study: study } %}
+    </div>
+</div>
+{% endblock %}

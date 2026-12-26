@@ -1,0 +1,93 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Resultados | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Laboratorio e Imágenes</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Resultados</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Resultados de laboratorio e imágenes</h1>
+            <p class="text-muted small mb-0">Carga de valores, rangos de referencia e informes diagnósticos.</p>
+        </div>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+            {% include 'admission/partials/table_search.html.twig' with {
+                action: path('app_lab_results'),
+                search: search,
+                placeholder: 'Buscar por código LAB, paciente o examen...',
+                ariaLabel: 'Buscar resultado'
+            } %}
+
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Orden</th>
+                        <th class="small text-uppercase text-muted border-top-0">Paciente y examen</th>
+                        <th class="small text-uppercase text-muted border-top-0">Resultado / Referencia</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td class="align-middle"><span class="badge badge-clinic-info">{{ order.orderCode }}</span></td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ order.patient.fullName }}</div>
+                                <div class="text-muted">{{ order.examName }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                {% if order.resultValue %}
+                                    <div class="font-weight-bold {{ order.isCritical ? 'text-danger' : 'text-dark' }}">
+                                        {{ order.resultValue }}
+                                        {% if order.isCritical %}<span class="badge badge-clinic-danger ml-1">Crítico</span>{% endif %}
+                                    </div>
+                                    {% if order.referenceRange %}<div class="text-muted">Ref: {{ order.referenceRange }}</div>{% endif %}
+                                {% else %}
+                                    <span class="text-muted">Sin resultado registrado</span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge {{ order.status == 'Completada' ? 'badge-clinic-success' : 'badge-clinic-warning' }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-right">
+                                <a href="{{ path('app_lab_record_result', { id: order.id }) }}" class="btn btn-sm btn-clinic" data-modal-url="{{ path('app_lab_record_result', { id: order.id }) }}" data-modal-title="Registrar resultado ({{ order.orderCode }})" data-action="click->modal-form#open">
+                                    {{ order.resultValue ? 'Editar resultado' : 'Registrar resultado' }}
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay órdenes registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

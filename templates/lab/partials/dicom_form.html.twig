@@ -1,0 +1,29 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            {{ form_label(form.modality) }}
+            {{ form_widget(form.modality, { attr: { class: 'form-control' ~ (form.modality.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.modality.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.modality) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-8">
+            {{ form_label(form.studyUid) }}
+            {{ form_widget(form.studyUid, { attr: { class: 'form-control' ~ (form.studyUid.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.studyUid.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.studyUid) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.pacsUrl) }}
+        {{ form_widget(form.pacsUrl, { attr: { class: 'form-control' ~ (form.pacsUrl.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.pacsUrl.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.pacsUrl) }}</div>{% endif %}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path(backRoute|default('app_lab_dicom')) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

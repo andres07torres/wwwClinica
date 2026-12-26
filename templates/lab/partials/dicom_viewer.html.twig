@@ -1,0 +1,52 @@
+<div class="bg-dark text-light rounded p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+        <div>
+            <span class="badge badge-info mr-2">{{ study.modality|default('IMG') }}</span>
+            <strong>{{ study.examName }}</strong>
+        </div>
+        <span class="small text-muted">{{ study.orderCode }}</span>
+    </div>
+
+    <div class="row small mb-3">
+        <div class="col-md-6">
+            <div class="text-muted">Paciente</div>
+            <div>{{ study.patient.fullName }} ({{ study.patient.nhc ?? study.patient.documentNumber }})</div>
+        </div>
+        <div class="col-md-6">
+            <div class="text-muted">Study Instance UID</div>
+            <div class="text-monospace small">{{ study.studyUid|default('Pendiente de asignación') }}</div>
+        </div>
+    </div>
+
+    <div class="border border-secondary rounded d-flex flex-column align-items-center justify-content-center text-center p-4" style="min-height: 220px; background: #090d14;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="12" cy="12" r="4"/>
+            <line x1="12" y1="3" x2="12" y2="8"/>
+            <line x1="12" y1="16" x2="12" y2="21"/>
+        </svg>
+        <div class="font-weight-bold mb-1">Visor PACS / DICOM listo</div>
+        <div class="small text-muted mb-3">
+            {% if study.pacsUrl %}
+                Estudio vinculado al servidor PACS externo.
+            {% else %}
+                Visualización de metadatos clínicos local. Vincule una URL PACS/OHIF para abrir series DICOM completas.
+            {% endif %}
+        </div>
+        {% if study.pacsUrl %}
+            <a href="{{ study.pacsUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-clinic btn-sm">Abrir en PACS externo</a>
+        {% endif %}
+    </div>
+
+    {% if study.resultValue or study.resultSummary %}
+        <div class="mt-3 pt-2 border-top border-secondary small">
+            <div class="text-muted">Informe radiológico:</div>
+            <div class="font-weight-bold">{{ study.resultValue }}</div>
+            {% if study.resultSummary %}<div>{{ study.resultSummary }}</div>{% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<div class="d-flex justify-content-center align-items-center pt-2">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+</div>

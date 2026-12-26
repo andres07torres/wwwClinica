@@ -1,0 +1,93 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Visor DICOM / PACS | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Laboratorio e Imágenes</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Visor DICOM / PACS</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Visor DICOM / PACS</h1>
+            <p class="text-muted small mb-0">Estudios de imagenología, vinculación de Study UID y acceso al visor PACS.</p>
+        </div>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+            {% include 'admission/partials/table_search.html.twig' with {
+                action: path('app_lab_dicom'),
+                search: search,
+                placeholder: 'Buscar por código LAB, modalidad, Study UID o paciente...',
+                ariaLabel: 'Buscar estudio de imagen'
+            } %}
+
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Estudio</th>
+                        <th class="small text-uppercase text-muted border-top-0">Paciente</th>
+                        <th class="small text-uppercase text-muted border-top-0">Modalidad / Study UID</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for study in studies %}
+                        <tr>
+                            <td class="align-middle small">
+                                <span class="badge badge-clinic-info">{{ study.orderCode }}</span>
+                                <div class="font-weight-bold text-dark mt-1">{{ study.examName }}</div>
+                                <div class="text-muted">{{ study.category }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ study.patient.fullName }}</div>
+                                <div class="text-muted">{{ study.patient.nhc ?? study.patient.documentNumber }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                {% if study.modality %}
+                                    <span class="badge badge-clinic-success">{{ study.modality }}</span>
+                                {% else %}
+                                    <span class="badge badge-clinic-warning">Sin vincular</span>
+                                {% endif %}
+                                {% if study.studyUid %}
+                                    <div class="text-muted text-monospace mt-1">{{ study.studyUid }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle text-right">
+                                <a href="{{ path('app_lab_dicom_viewer', { id: study.id }) }}" class="btn btn-sm btn-outline-secondary mr-1" data-modal-url="{{ path('app_lab_dicom_viewer', { id: study.id }) }}" data-modal-title="Visor DICOM / PACS ({{ study.orderCode }})" data-action="click->modal-form#open">
+                                    Abrir visor
+                                </a>
+                                <a href="{{ path('app_lab_dicom_update', { id: study.id }) }}" class="btn btn-sm btn-clinic" data-modal-url="{{ path('app_lab_dicom_update', { id: study.id }) }}" data-modal-title="Vincular DICOM / PACS ({{ study.orderCode }})" data-action="click->modal-form#open">
+                                    Configurar PACS
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No hay estudios de imagenología registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

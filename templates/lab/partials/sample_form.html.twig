@@ -1,0 +1,29 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-group">
+        {{ form_label(form.sampleType) }}
+        {{ form_widget(form.sampleType, { attr: { class: 'form-control' ~ (form.sampleType.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.sampleType.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.sampleType) }}</div>{% endif %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-5">
+            {{ form_label(form.sampleCode) }}
+            {{ form_widget(form.sampleCode, { attr: { class: 'form-control' ~ (form.sampleCode.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.sampleCode.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.sampleCode) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-7">
+            {{ form_label(form.sampleCollectedBy) }}
+            {{ form_widget(form.sampleCollectedBy, { attr: { class: 'form-control' ~ (form.sampleCollectedBy.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.sampleCollectedBy.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.sampleCollectedBy) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path(backRoute|default('app_lab_samples')) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}
