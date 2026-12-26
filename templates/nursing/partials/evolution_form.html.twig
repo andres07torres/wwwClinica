@@ -1,0 +1,45 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.patient) }}
+            {{ form_widget(form.patient, { attr: { class: 'form-control' ~ (form.patient.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.patient.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.patient) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-3">
+            {{ form_label(form.shift) }}
+            {{ form_widget(form.shift, { attr: { class: 'form-control' ~ (form.shift.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.shift.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.shift) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-3">
+            {{ form_label(form.patientCondition) }}
+            {{ form_widget(form.patientCondition, { attr: { class: 'form-control' ~ (form.patientCondition.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.patientCondition.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.patientCondition) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.interventions) }}
+        {{ form_widget(form.interventions, { attr: { class: 'form-control' ~ (form.interventions.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.interventions.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.interventions) }}</div>{% endif %}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.observations) }}
+        {{ form_widget(form.observations, { attr: { class: 'form-control' } }) }}
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.recordedBy) }}
+        {{ form_widget(form.recordedBy, { attr: { class: 'form-control' ~ (form.recordedBy.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.recordedBy.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.recordedBy) }}</div>{% endif %}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path(backRoute|default('app_nursing_evolution')) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

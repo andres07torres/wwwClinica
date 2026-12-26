@@ -1,0 +1,60 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-7">
+            {{ form_label(form.patient) }}
+            {{ form_widget(form.patient, { attr: { class: 'form-control' ~ (form.patient.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.patient.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.patient) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-5">
+            {{ form_label(form.shift) }}
+            {{ form_widget(form.shift, { attr: { class: 'form-control' ~ (form.shift.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.shift.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.shift) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.intakeOralMl) }}
+            {{ form_widget(form.intakeOralMl, { attr: { class: 'form-control' ~ (form.intakeOralMl.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.intakeOralMl.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.intakeOralMl) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.intakeIvMl) }}
+            {{ form_widget(form.intakeIvMl, { attr: { class: 'form-control' ~ (form.intakeIvMl.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.intakeIvMl.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.intakeIvMl) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.outputUrineMl) }}
+            {{ form_widget(form.outputUrineMl, { attr: { class: 'form-control' ~ (form.outputUrineMl.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.outputUrineMl.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.outputUrineMl) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.outputOtherMl) }}
+            {{ form_widget(form.outputOtherMl, { attr: { class: 'form-control' ~ (form.outputOtherMl.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.outputOtherMl.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.outputOtherMl) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.recordedBy) }}
+        {{ form_widget(form.recordedBy, { attr: { class: 'form-control' ~ (form.recordedBy.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.recordedBy.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.recordedBy) }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.notes) }}
+        {{ form_widget(form.notes, { attr: { class: 'form-control' } }) }}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path(backRoute|default('app_nursing_fluid_balance')) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

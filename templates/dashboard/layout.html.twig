@@ -122,12 +122,12 @@
             ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>', app.request.attributes.get('_route') starts with 'app_lab_') }}
 
             {{ nav.module_menu('menuEnfermeria', 'Enfermería y Triaje', [
-                'Signos vitales',
-                'Escalas clínicas',
-                'Evolución de enfermería',
-                'Administración (MAR)',
-                'Balance hídrico'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>') }}
+                { label: 'Signos vitales', href: path('app_nursing_vitals'), active: app.request.attributes.get('_route') in ['app_nursing_vitals', 'app_nursing_vitals_new'] },
+                { label: 'Escalas clínicas', href: path('app_nursing_scales'), active: app.request.attributes.get('_route') in ['app_nursing_scales', 'app_nursing_scales_new'] },
+                { label: 'Evolución de enfermería', href: path('app_nursing_evolution'), active: app.request.attributes.get('_route') in ['app_nursing_evolution', 'app_nursing_evolution_new'] },
+                { label: 'Administración (MAR)', href: path('app_nursing_mar'), active: app.request.attributes.get('_route') in ['app_nursing_mar', 'app_nursing_mar_new'] },
+                { label: 'Balance hídrico', href: path('app_nursing_fluid_balance'), active: app.request.attributes.get('_route') in ['app_nursing_fluid_balance', 'app_nursing_fluid_balance_new'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>', app.request.attributes.get('_route') starts with 'app_nursing_') }}
 
             <div class="sidebar-section-title">Administrativos y financieros</div>
 

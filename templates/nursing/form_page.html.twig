@@ -1,0 +1,20 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}{{ pageTitle }} | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3">
+    <h1 class="h4 font-weight-bold text-dark mb-1">{{ pageTitle }}</h1>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        {% include formTemplate with {
+            form: form,
+            formAction: formAction,
+            backRoute: backRoute,
+            isModal: false
+        } %}
+    </div>
+</div>
+{% endblock %}
