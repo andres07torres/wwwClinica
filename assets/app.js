@@ -1,6 +1,6 @@
 import './js/jquery-global.js';
 import './styles/bootstrap/bootstrap.min.css';
-import './js/bootstrap/bootstrap.bundle.min.js';
+import 'bootstrap';
 import './stimulus_bootstrap.js';
 /*
  * Welcome to your app's main JavaScript file!
