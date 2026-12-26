@@ -87,12 +87,12 @@
             ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>', app.request.attributes.get('_route') starts with 'app_admission_') }}
 
             {{ nav.module_menu('menuAgenda', 'Agenda y Citas', [
-                'Horarios y bloqueos',
-                'Citas y turnos',
-                'Lista de espera',
-                'Check-in y sala',
-                'Recordatorios'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>') }}
+                { label: 'Horarios y bloqueos', href: path('app_agenda_schedules'), active: app.request.attributes.get('_route') in ['app_agenda_schedules', 'app_agenda_schedule_new', 'app_agenda_schedule_edit'] },
+                { label: 'Citas y turnos', href: path('app_agenda_appointments'), active: app.request.attributes.get('_route') in ['app_agenda_appointments', 'app_agenda_appointment_new', 'app_agenda_appointment_edit'] },
+                { label: 'Lista de espera', href: path('app_agenda_waitlist'), active: app.request.attributes.get('_route') in ['app_agenda_waitlist', 'app_agenda_waitlist_new'] },
+                { label: 'Check-in y sala', href: path('app_agenda_checkin'), active: app.request.attributes.get('_route') == 'app_agenda_checkin' },
+                { label: 'Recordatorios', href: path('app_agenda_reminders'), active: app.request.attributes.get('_route') in ['app_agenda_reminders', 'app_agenda_reminder_new'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>', app.request.attributes.get('_route') starts with 'app_agenda_') }}
 
             {{ nav.module_menu('menuHce', 'Historia Clínica (HCE)', [
                 'Anamnesis',
@@ -187,13 +187,6 @@
                 'Respaldos cifrados',
                 'Restauración'
             ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>') }}
-
-            {{ nav.module_menu('menuIntegraciones', 'Integraciones', [
-                'API y webhooks',
-                'HL7 / FHIR',
-                'Facturación y pagos',
-                'Mensajería'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>') }}
 
             {{ nav.module_menu('menuConfiguracion', 'Configuración', [
                 'Sedes y consultorios',

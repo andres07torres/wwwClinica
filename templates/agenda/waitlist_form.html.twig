@@ -1,0 +1,10 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% block title %}Lista de espera | Sanuvela{% endblock %}
+{% block dashboard_content %}
+    <div class="card border-0 shadow-sm" style="max-width: 720px;">
+        <div class="card-body p-4">
+            <h1 class="h4 font-weight-bold mb-3">Agregar a lista de espera</h1>
+            {% include 'agenda/partials/waitlist_form.html.twig' with { isModal: false } %}
+        </div>
+    </div>
+{% endblock %}

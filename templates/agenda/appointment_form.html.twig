@@ -1,0 +1,10 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% block title %}{{ isEdit ? 'Editar cita' : 'Nueva cita' }} | Sanuvela{% endblock %}
+{% block dashboard_content %}
+    <div class="card border-0 shadow-sm" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <h1 class="h4 font-weight-bold mb-3">{{ isEdit ? 'Editar cita' : 'Programar cita' }}</h1>
+            {% include 'agenda/partials/appointment_form.html.twig' with { isModal: false } %}
+        </div>
+    </div>
+{% endblock %}

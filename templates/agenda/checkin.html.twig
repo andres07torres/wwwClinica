@@ -1,0 +1,111 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Check-in y sala | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+    <div class="mb-3">
+        <div class="small text-muted mb-1">
+            <span>Agenda y Citas</span>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Check-in y sala</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Check-in y sala</h1>
+        <p class="text-muted small mb-0">Control de llegada de pacientes, pase a sala de espera y atención.</p>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
+            <span class="small font-weight-bold text-muted">Flujo de recepción en sala</span>
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center"
+                data-table-refresh-target="button"
+                data-action="click->table-refresh#refresh"
+                title="Actualizar tabla"
+                aria-label="Actualizar tabla"
+            >
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <polyline points="1 20 1 14 7 14"/>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Hora</th>
+                        <th class="small text-uppercase text-muted border-top-0">Paciente</th>
+                        <th class="small text-uppercase text-muted border-top-0">Médico / Sala</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                        <tr>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ a.scheduledAt|date('d/m/Y H:i') }}</div>
+                                {% if a.checkedInAt %}
+                                    <div class="text-muted">Llegó {{ a.checkedInAt|date('H:i') }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                <div class="font-weight-bold text-dark">{{ a.patient.fullName }}</div>
+                                <div class="small text-muted">{{ a.patient.nhc ?? a.patient.documentNumber }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ a.doctorName }}</div>
+                                <div class="text-muted">{{ a.room ?: 'Sin consultorio' }}</div>
+                            </td>
+                            <td class="align-middle">
+                                {% if a.status == 'Atendida' %}
+                                    <span class="badge badge-clinic-success">{{ a.status }}</span>
+                                {% elseif a.status == 'En sala' %}
+                                    <span class="badge badge-clinic-warning">{{ a.status }}</span>
+                                {% elseif a.status == 'Cancelada' %}
+                                    <span class="badge badge-clinic-danger">{{ a.status }}</span>
+                                {% else %}
+                                    <span class="badge badge-clinic-info">{{ a.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle text-right text-nowrap">
+                                <form method="post" action="{{ path('app_agenda_checkin_action', { id: a.id }) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('checkin_' ~ a.id) }}">
+                                    {% if a.status in ['Programada', 'Confirmada'] %}
+                                        <button type="submit" name="status" value="En sala" class="btn btn-sm btn-clinic">
+                                            Check-in
+                                        </button>
+                                    {% elseif a.status == 'En sala' %}
+                                        <button type="submit" name="status" value="Atendida" class="btn btn-sm btn-outline-secondary">
+                                            Marcar atendida
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No hay citas para check-in.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

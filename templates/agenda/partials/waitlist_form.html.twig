@@ -1,0 +1,55 @@
+{{ form_start(form, {
+    action: formAction,
+    attr: { novalidate: 'novalidate' }
+}) }}
+    <div class="form-group">
+        {{ form_label(form.patient) }}
+        {{ form_widget(form.patient, {
+            attr: { class: 'form-control' ~ (form.patient.vars.errors|length ? ' is-invalid' : '') }
+        }) }}
+        {% if form.patient.vars.errors|length %}
+            <div class="invalid-feedback">{{ form_errors(form.patient) }}</div>
+        {% endif %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.specialty) }}
+            {{ form_widget(form.specialty, {
+                attr: { class: 'form-control' ~ (form.specialty.vars.errors|length ? ' is-invalid' : '') }
+            }) }}
+            {% if form.specialty.vars.errors|length %}
+                <div class="invalid-feedback">{{ form_errors(form.specialty) }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.preferredDoctor) }}
+            {{ form_widget(form.preferredDoctor, { attr: { class: 'form-control' } }) }}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.priority) }}
+            {{ form_widget(form.priority, { attr: { class: 'form-control' } }) }}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.preferredDate) }}
+            {{ form_widget(form.preferredDate, { attr: { class: 'form-control' } }) }}
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.notes) }}
+        {{ form_widget(form.notes, { attr: { class: 'form-control' } }) }}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path('app_agenda_waitlist') }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

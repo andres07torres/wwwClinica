@@ -1,0 +1,39 @@
+{{ form_start(form, {
+    action: formAction,
+    attr: { novalidate: 'novalidate' }
+}) }}
+    <div class="form-group">
+        {{ form_label(form.appointment) }}
+        {{ form_widget(form.appointment, {
+            attr: { class: 'form-control' ~ (form.appointment.vars.errors|length ? ' is-invalid' : '') }
+        }) }}
+        {% if form.appointment.vars.errors|length %}
+            <div class="invalid-feedback">{{ form_errors(form.appointment) }}</div>
+        {% endif %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.channel) }}
+            {{ form_widget(form.channel, { attr: { class: 'form-control' } }) }}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.scheduledFor) }}
+            {{ form_widget(form.scheduledFor, { attr: { class: 'form-control' } }) }}
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.message) }}
+        {{ form_widget(form.message, { attr: { class: 'form-control' } }) }}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path('app_agenda_reminders') }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}
