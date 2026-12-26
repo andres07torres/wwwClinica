@@ -1,0 +1,59 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            {{ form_label(form.code) }}
+            {{ form_widget(form.code, { attr: { class: 'form-control' ~ (form.code.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.code.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.code) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-8">
+            {{ form_label(form.category) }}
+            {{ form_widget(form.category, { attr: { class: 'form-control' ~ (form.category.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.category.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.category) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-7">
+            {{ form_label(form.name) }}
+            {{ form_widget(form.name, { attr: { class: 'form-control' ~ (form.name.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.name.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.name) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-5">
+            {{ form_label(form.presentation) }}
+            {{ form_widget(form.presentation, { attr: { class: 'form-control' ~ (form.presentation.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.presentation.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.presentation) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            {{ form_label(form.unitPrice) }}
+            {{ form_widget(form.unitPrice, { attr: { class: 'form-control' ~ (form.unitPrice.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.unitPrice.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.unitPrice) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-4">
+            {{ form_label(form.minStock) }}
+            {{ form_widget(form.minStock, { attr: { class: 'form-control' ~ (form.minStock.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.minStock.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.minStock) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-4">
+            {{ form_label(form.currentStock) }}
+            {{ form_widget(form.currentStock, { attr: { class: 'form-control' ~ (form.currentStock.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.currentStock.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.currentStock) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group form-check mb-3">
+        {{ form_widget(form.isActive, { attr: { class: 'form-check-input' } }) }}
+        {{ form_label(form.isActive, null, { label_attr: { class: 'form-check-label' } }) }}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path(backRoute|default('app_pharmacy_catalog')) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

@@ -1,0 +1,101 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Reportes operativos | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div class="mb-2 mb-md-0">
+        <div class="small text-muted mb-1">
+            <span>Reportes y BI</span>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Reportes operativos</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Reportes operativos</h1>
+        <p class="text-muted small mb-0">Volumen de pacientes, citas por médico y distribución por estado de agenda.</p>
+    </div>
+
+    <a href="{{ path('app_reports_export_csv', { dataset: 'citas' }) }}" class="btn btn-clinic btn-sm">Exportar citas (CSV)</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="kpi-card">
+            <div class="kpi-label">Pacientes registrados</div>
+            <div class="kpi-value">{{ totalPatients }}</div>
+            <div class="kpi-card-footer text-muted"><span>{{ activePatients }} activos</span></div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="kpi-card">
+            <div class="kpi-label">Total citas</div>
+            <div class="kpi-value">{{ totalAppointments }}</div>
+            <div class="kpi-card-footer text-muted"><span>Agenda histórica</span></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Médicos con agenda</div>
+            <div class="kpi-value">{{ byDoctor|length }}</div>
+            <div class="kpi-card-footer text-muted"><span>Profesionales activos</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-5 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-2 px-3 font-weight-bold small text-dark">Atenciones por médico</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="small text-uppercase text-muted border-top-0">Médico</th>
+                            <th class="small text-uppercase text-muted border-top-0 text-right">Citas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor, count in byDoctor %}
+                            <tr>
+                                <td class="align-middle small font-weight-bold text-dark">{{ doctor }}</td>
+                                <td class="align-middle text-right"><span class="badge badge-clinic-info">{{ count }}</span></td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="2" class="text-center text-muted py-4">Sin datos registrados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-2 px-3 font-weight-bold small text-dark">Últimas citas registradas</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="small text-uppercase text-muted border-top-0">Paciente</th>
+                            <th class="small text-uppercase text-muted border-top-0">Médico</th>
+                            <th class="small text-uppercase text-muted border-top-0">Fecha</th>
+                            <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in recentAppointments %}
+                            <tr>
+                                <td class="align-middle small font-weight-bold text-dark">{{ a.patient.fullName }}</td>
+                                <td class="align-middle small text-muted">{{ a.doctorName }}</td>
+                                <td class="align-middle small text-muted">{{ a.scheduledAt|date('d/m/Y H:i') }}</td>
+                                <td class="align-middle"><span class="badge badge-clinic-info">{{ a.status }}</span></td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">Sin citas registradas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

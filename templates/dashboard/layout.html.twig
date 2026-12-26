@@ -132,6 +132,31 @@
                 { label: 'Notas de crédito', href: path('app_billing_credit_notes'), active: app.request.attributes.get('_route') in ['app_billing_credit_notes', 'app_billing_credit_notes_new'] }
             ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>', app.request.attributes.get('_route') starts with 'app_billing_') }}
 
+            {{ nav.module_menu('menuFarmacia', 'Farmacia e Inventarios', [
+                { label: 'Catálogo', href: path('app_pharmacy_catalog'), active: app.request.attributes.get('_route') in ['app_pharmacy_catalog', 'app_pharmacy_catalog_new', 'app_pharmacy_catalog_edit'] },
+                { label: 'Lotes y vencimientos', href: path('app_pharmacy_batches'), active: app.request.attributes.get('_route') in ['app_pharmacy_batches', 'app_pharmacy_batch_new'] },
+                { label: 'Alertas de stock', href: path('app_pharmacy_alerts'), active: app.request.attributes.get('_route') == 'app_pharmacy_alerts' },
+                { label: 'Kardex', href: path('app_pharmacy_kardex'), active: app.request.attributes.get('_route') == 'app_pharmacy_kardex' },
+                { label: 'Dispensación', href: path('app_pharmacy_dispense'), active: app.request.attributes.get('_route') in ['app_pharmacy_dispense', 'app_pharmacy_dispense_new'] },
+                { label: 'Compras y proveedores', href: path('app_pharmacy_purchases'), active: app.request.attributes.get('_route') in ['app_pharmacy_purchases', 'app_pharmacy_purchase_new'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 20.5 19 12a4.95 4.95 0 1 0-7-7L3.5 13.5a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>', app.request.attributes.get('_route') starts with 'app_pharmacy_') }}
+
+            {{ nav.module_menu('menuSeguros', 'Seguros y Convenios', [
+                { label: 'Aseguradoras y planes', href: path('app_insurance_plans'), active: app.request.attributes.get('_route') in ['app_insurance_plans', 'app_insurance_plans_new'] },
+                { label: 'Elegibilidad', href: path('app_insurance_eligibility'), active: app.request.attributes.get('_route') in ['app_insurance_eligibility', 'app_insurance_eligibility_new'] },
+                { label: 'Autorizaciones previas', href: path('app_insurance_authorizations'), active: app.request.attributes.get('_route') in ['app_insurance_authorizations', 'app_insurance_authorizations_new'] },
+                { label: 'Liquidaciones', href: path('app_insurance_settlements'), active: app.request.attributes.get('_route') in ['app_insurance_settlements', 'app_insurance_settlements_new'] },
+                { label: 'Glosas y cartera', href: path('app_insurance_glosas'), active: app.request.attributes.get('_route') in ['app_insurance_glosas', 'app_insurance_glosas_new'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>', app.request.attributes.get('_route') starts with 'app_insurance_') }}
+
+            {{ nav.module_menu('menuReportes', 'Reportes y BI', [
+                { label: 'Reportes operativos', href: path('app_reports_operational'), active: app.request.attributes.get('_route') == 'app_reports_operational' },
+                { label: 'Reportes clínicos', href: path('app_reports_clinical'), active: app.request.attributes.get('_route') == 'app_reports_clinical' },
+                { label: 'Reportes financieros', href: path('app_reports_financial'), active: app.request.attributes.get('_route') == 'app_reports_financial' },
+                { label: 'Tableros (KPIs)', href: path('app_reports_kpis'), active: app.request.attributes.get('_route') == 'app_reports_kpis' },
+                { label: 'Exportación', href: path('app_reports_export'), active: app.request.attributes.get('_route') == 'app_reports_export' }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>', app.request.attributes.get('_route') starts with 'app_reports_') }}
+
             <div class="sidebar-section-title">Módulos transversales</div>
 
             {% if is_granted('ROLE_ADMIN') %}

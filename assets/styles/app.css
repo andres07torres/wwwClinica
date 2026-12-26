@@ -1406,3 +1406,139 @@ body {
     background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
     background-size: 200% 100%;
 }
+
+/* GPI-style Operational Dashboard Cards */
+.kpi-card {
+    background-color: var(--clinic-surface, #ffffff);
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    padding: 1.1rem 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.kpi-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 0.35rem;
+}
+
+.kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #0f172a;
+}
+
+.kpi-icon-panel {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.65rem;
+    background-color: #0c2d48;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-card-footer {
+    margin-top: 0.9rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+}
+
+.dashboard-card {
+    border-radius: 0.75rem !important;
+}
+
+.dashboard-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #0c2d48;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.dashboard-link:hover {
+    color: #0369a1;
+    text-decoration: none;
+}
+
+.btn-outline-panel {
+    color: #0c2d48;
+    border-color: #cbd5e1;
+    background-color: transparent;
+}
+
+.btn-outline-panel:hover {
+    background-color: #0c2d48;
+    border-color: #0c2d48;
+    color: #ffffff;
+}
+
+.health-row {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.55rem;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.health-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.45rem;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #0c2d48;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .kpi-card {
+    background-color: #0f172a;
+    border: 1px solid #1e293b;
+}
+
+[data-theme="dark"] .kpi-value {
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .kpi-card-footer {
+    border-top-color: #1e293b;
+}
+
+[data-theme="dark"] .dashboard-link {
+    color: #38bdf8;
+}
+
+[data-theme="dark"] .health-row {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+[data-theme="dark"] .health-icon-box {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #38bdf8;
+}
+
+[data-theme="dark"] .btn-outline-panel {
+    color: #cbd5e1;
+    border-color: #334155;
+}

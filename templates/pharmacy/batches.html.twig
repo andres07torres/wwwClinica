@@ -1,0 +1,83 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Lotes y vencimientos | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Farmacia e Inventarios</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Lotes y vencimientos</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Lotes y vencimientos</h1>
+            <p class="text-muted small mb-0">Control de ingresos por lote, fechas de caducidad y proveedores.</p>
+        </div>
+
+        <a href="{{ path('app_pharmacy_batch_new') }}" class="btn btn-clinic btn-sm" data-modal-url="{{ path('app_pharmacy_batch_new') }}" data-modal-title="Registrar lote y vencimiento" data-action="click->modal-form#open">
+            Nuevo lote
+        </a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+            {% include 'admission/partials/table_search.html.twig' with {
+                action: path('app_pharmacy_batches'),
+                search: search,
+                placeholder: 'Buscar por lote, producto o proveedor...',
+                ariaLabel: 'Buscar lote'
+            } %}
+
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Lote</th>
+                        <th class="small text-uppercase text-muted border-top-0">Producto</th>
+                        <th class="small text-uppercase text-muted border-top-0">Cantidad</th>
+                        <th class="small text-uppercase text-muted border-top-0">Vencimiento</th>
+                        <th class="small text-uppercase text-muted border-top-0">Proveedor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in batches %}
+                        <tr>
+                            <td class="align-middle"><span class="badge badge-clinic-info">{{ b.batchNumber }}</span></td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ b.item.name }}</div>
+                                <div class="text-muted">{{ b.item.code }}</div>
+                            </td>
+                            <td class="align-middle font-weight-bold text-dark small">{{ b.quantity }} uds</td>
+                            <td class="align-middle">
+                                <span class="badge {{ b.expiryDate < today ? 'badge-clinic-danger' : (b.expiryDate <= soonLimit ? 'badge-clinic-warning' : 'badge-clinic-success') }}">
+                                    {{ b.expiryDate|date('d/m/Y') }}
+                                </span>
+                            </td>
+                            <td class="align-middle small text-muted">{{ b.supplier|default('—') }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay lotes registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

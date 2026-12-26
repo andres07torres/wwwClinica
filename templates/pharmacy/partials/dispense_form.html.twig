@@ -1,0 +1,34 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-group">
+        {{ form_label(form.patient) }}
+        {{ form_widget(form.patient, { attr: { class: 'form-control' ~ (form.patient.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.patient.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.patient) }}</div>{% endif %}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.item) }}
+        {{ form_widget(form.item, { attr: { class: 'form-control' ~ (form.item.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.item.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.item) }}</div>{% endif %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            {{ form_label(form.quantity) }}
+            {{ form_widget(form.quantity, { attr: { class: 'form-control' ~ (form.quantity.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.quantity.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.quantity) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-8">
+            {{ form_label(form.reference) }}
+            {{ form_widget(form.reference, { attr: { class: 'form-control' } }) }}
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path(backRoute|default('app_pharmacy_dispense')) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

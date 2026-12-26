@@ -1,0 +1,39 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Exportación de datos | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3">
+    <div class="small text-muted mb-1">
+        <span>Reportes y BI</span>
+        <span class="mx-1">/</span>
+        <span class="font-weight-bold text-dark">Exportación</span>
+    </div>
+    <h1 class="h4 font-weight-bold text-dark mb-1">Exportación de reportes (CSV / Excel)</h1>
+    <p class="text-muted small mb-0">Descarga de información consolidada en formato CSV UTF-8 compatible con Excel.</p>
+</div>
+
+<div class="row">
+    {% for item in [
+        { key: 'pacientes', title: 'Padrón de Pacientes', desc: 'NHC, documento, nombres, teléfono, correo y estado.' },
+        { key: 'citas', title: 'Agenda de Citas', desc: 'Historial de citas, médico, motivo, fecha y estado.' },
+        { key: 'cobros', title: 'Cobros y Copagos', desc: 'Recibos emitidos, montos, copagos y medio de pago.' },
+        { key: 'recetas', title: 'Recetas (e-Rx)', desc: 'Prescripciones médicas, dosis, frecuencia y validación.' },
+        { key: 'farmacia', title: 'Inventario de Farmacia', desc: 'Catálogo, precios, stock actual y stock mínimo.' }
+    ] %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h2 class="h6 font-weight-bold text-dark mb-1">{{ item.title }}</h2>
+                        <p class="small text-muted mb-3">{{ item.desc }}</p>
+                    </div>
+                    <a href="{{ path('app_reports_export_csv', { dataset: item.key }) }}" class="btn btn-clinic btn-sm align-self-start">
+                        Descargar CSV
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

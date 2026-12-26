@@ -1,0 +1,74 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Reportes clínicos | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div class="mb-2 mb-md-0">
+        <div class="small text-muted mb-1">
+            <span>Reportes y BI</span>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Reportes clínicos</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Reportes clínicos</h1>
+        <p class="text-muted small mb-0">Consolidado de historias clínicas (HCE), diagnósticos CIE-10, recetas y triaje.</p>
+    </div>
+
+    <a href="{{ path('app_reports_export_csv', { dataset: 'recetas' }) }}" class="btn btn-clinic btn-sm">Exportar recetas (CSV)</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="kpi-card">
+            <div class="kpi-label">Notas SOAP</div>
+            <div class="kpi-value">{{ totalNotes }}</div>
+            <div class="kpi-card-footer text-muted"><span>{{ signedNotes }} firmadas</span><span>{{ pendingNotes }} pend.</span></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="kpi-card">
+            <div class="kpi-label">Diagnósticos CIE-10</div>
+            <div class="kpi-value">{{ totalDiagnoses }}</div>
+            <div class="kpi-card-footer text-muted"><span>Registrados en HCE</span></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Recetas (e-Rx)</div>
+            <div class="kpi-value">{{ totalPrescriptions }}</div>
+            <div class="kpi-card-footer text-muted"><span>Prescripciones emitidas</span></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Controles de Triaje</div>
+            <div class="kpi-value">{{ totalVitals }}</div>
+            <div class="kpi-card-footer text-muted"><span>Signos vitales</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-2 px-3 font-weight-bold small text-dark">Diagnósticos más frecuentes (CIE-10)</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="thead-light">
+                <tr>
+                    <th class="small text-uppercase text-muted border-top-0">Diagnóstico</th>
+                    <th class="small text-uppercase text-muted border-top-0 text-right">Casos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for diag, count in topDiagnoses %}
+                    <tr>
+                        <td class="align-middle small font-weight-bold text-dark">{{ diag }}</td>
+                        <td class="align-middle text-right"><span class="badge badge-clinic-info">{{ count }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="2" class="text-center text-muted py-4">No hay diagnósticos registrados todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
