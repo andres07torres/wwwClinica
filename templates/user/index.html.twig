@@ -1,0 +1,119 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Gestión de Usuarios | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <a href="{{ path('app_home') }}" class="text-muted">Inicio</a>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Gestión de usuarios</span>
+            </div>
+            <h1 class="h3 font-weight-bold text-dark mb-1">Gestión de Usuarios</h1>
+            <p class="text-muted mb-0">Administra cuentas, roles clínicos y estado de acceso al sistema.</p>
+        </div>
+
+        <a href="{{ path('app_user_new') }}" class="btn btn-clinic">
+            + Nuevo usuario
+        </a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3">
+            <form method="get" action="{{ path('app_user_index') }}" class="form-inline justify-content-between">
+                <div class="input-group input-group-sm" style="max-width: 340px; width: 100%;">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ search }}"
+                        class="form-control"
+                        placeholder="Buscar por nombre o correo..."
+                        aria-label="Buscar usuario"
+                    >
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+                    </div>
+                </div>
+
+                {% if search %}
+                    <a href="{{ path('app_user_index') }}" class="small text-muted mt-2 mt-sm-0">Limpiar filtro</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Usuario</th>
+                        <th class="small text-uppercase text-muted border-top-0">Roles</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0">Último acceso</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td class="align-middle">
+                                <div class="font-weight-bold text-dark">{{ u.fullName }}</div>
+                                <div class="small text-muted">{{ u.email }}</div>
+                            </td>
+                            <td class="align-middle">
+                                {% for role in u.roles %}
+                                    <span class="badge badge-light border mr-1">
+                                        {{ roleLabels[role] ?? role }}
+                                    </span>
+                                {% endfor %}
+                            </td>
+                            <td class="align-middle">
+                                {% if u.isActive %}
+                                    <span class="badge badge-success">Activo</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle small text-muted">
+                                {{ u.lastLoginAt ? u.lastLoginAt|date('d/m/Y H:i') : 'Sin registros' }}
+                            </td>
+                            <td class="align-middle text-right text-nowrap">
+                                <a href="{{ path('app_user_edit', { id: u.id }) }}" class="btn btn-sm btn-outline-secondary mr-1">
+                                    Editar
+                                </a>
+                                {% if u != app.user %}
+                                    <form method="post" action="{{ path('app_user_toggle_active', { id: u.id }) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ u.id) }}">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm {{ u.isActive ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                        >
+                                            {{ u.isActive ? 'Desactivar' : 'Activar' }}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No se encontraron usuarios.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

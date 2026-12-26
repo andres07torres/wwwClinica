@@ -1,22 +1,5 @@
-{% extends 'base.html.twig' %}
+{% extends 'dashboard/layout.html.twig' %}
 
 {% block title %}Inicio | Sanuvela{% endblock %}
 
-{% block body %}
-<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #12595e;">
-    <div class="container">
-        <a class="navbar-brand" href="{{ path('app_home') }}">
-            <img src="{{ asset('images/logos/sanuvela-horizontal-blanco-240.webp') }}" alt="Sanuvela" height="32">
-        </a>
-        <div class="ml-auto d-flex align-items-center text-white">
-            <span class="mr-3">{{ app.user.fullName ?: app.user.userIdentifier }}</span>
-            <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">Cerrar sesión</a>
-        </div>
-    </div>
-</nav>
-
-<main class="container py-5">
-    <h1 class="h3 mb-2">Sistema de gestión clínica</h1>
-    <p class="text-muted mb-0">Sesión iniciada como {{ app.user.userIdentifier }}.</p>
-</main>
-{% endblock %}
+{% block dashboard_content %}{% endblock %}
