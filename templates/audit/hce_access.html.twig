@@ -1,0 +1,60 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Accesos a HCE | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div class="mb-2 mb-md-0">
+        <div class="small text-muted mb-1">
+            <span>Auditoría</span>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Accesos a HCE</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Auditoría de accesos a Historia Clínica (HCE)</h1>
+        <p class="text-muted small mb-0">Registro automático de consultas y lecturas de expedientes clínicos.</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" data-controller="table-refresh">
+    <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+        {% include 'admission/partials/table_search.html.twig' with {
+            action: path('app_audit_hce'),
+            search: search,
+            placeholder: 'Buscar por usuario, correo o ruta HCE...',
+            ariaLabel: 'Buscar acceso HCE'
+        } %}
+
+        <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+            <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+    </div>
+
+    <div class="table-responsive" data-table-refresh-target="container">
+        <table class="table table-hover mb-0">
+            <thead class="thead-light">
+                <tr>
+                    <th class="small text-uppercase text-muted border-top-0">Fecha y hora</th>
+                    <th class="small text-uppercase text-muted border-top-0">Usuario</th>
+                    <th class="small text-uppercase text-muted border-top-0">Detalle</th>
+                    <th class="small text-uppercase text-muted border-top-0">IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td class="align-middle small text-muted">{{ log.createdAt|date('d/m/Y H:i:s') }}</td>
+                        <td class="align-middle small">
+                            <div class="font-weight-bold text-dark">{{ log.actorName }}</div>
+                            <div class="text-muted">{{ log.actorEmail }}</div>
+                        </td>
+                        <td class="align-middle small text-dark">{{ log.description }}</td>
+                        <td class="align-middle small text-muted">{{ log.ipAddress|default('—') }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No hay accesos a HCE registrados todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

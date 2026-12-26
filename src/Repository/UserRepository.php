@@ -32,4 +32,21 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
     }
+
+    /**
+     * @return User[]
+     */
+    public function search(string $query = ''): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->orderBy('u.id', 'DESC');
+
+        $query = trim($query);
+        if ($query !== '') {
+            $qb->andWhere('u.fullName LIKE :q OR u.email LIKE :q')
+                ->setParameter('q', '%'.$query.'%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

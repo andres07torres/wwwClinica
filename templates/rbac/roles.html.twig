@@ -1,0 +1,93 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Roles y perfiles | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Gestión de Usuarios (RBAC)</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Roles y perfiles</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Roles y perfiles</h1>
+            <p class="text-muted small mb-0">Definición de perfiles clínicos y administrativos con sus módulos permitidos.</p>
+        </div>
+
+        <a href="{{ path('app_rbac_role_new') }}" class="btn btn-clinic btn-sm" data-modal-url="{{ path('app_rbac_role_new') }}" data-modal-title="Nuevo rol / perfil" data-action="click->modal-form#open">
+            Nuevo rol
+        </a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+            {% include 'admission/partials/table_search.html.twig' with {
+                action: path('app_rbac_roles'),
+                search: search,
+                placeholder: 'Buscar por código ROLE_ o nombre...',
+                ariaLabel: 'Buscar rol'
+            } %}
+
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Código</th>
+                        <th class="small text-uppercase text-muted border-top-0">Perfil</th>
+                        <th class="small text-uppercase text-muted border-top-0">Módulos permitidos</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in roles %}
+                        <tr>
+                            <td class="align-middle"><span class="badge badge-clinic-info">{{ r.code }}</span></td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ r.name }}</div>
+                                {% if r.description %}<div class="text-muted">{{ r.description }}</div>{% endif %}
+                            </td>
+                            <td class="align-middle small">
+                                {% for perm in r.permissions %}
+                                    <span class="badge badge-light border mr-1">{{ moduleLabels[perm]|default(perm) }}</span>
+                                {% else %}
+                                    <span class="text-muted">Sin módulos asignados</span>
+                                {% endfor %}
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge {{ r.isActive ? 'badge-clinic-success' : 'badge-clinic-warning' }}">
+                                    {{ r.isActive ? 'Activo' : 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-right">
+                                <a href="{{ path('app_rbac_role_edit', { id: r.id }) }}" class="btn btn-sm btn-outline-secondary" data-modal-url="{{ path('app_rbac_role_edit', { id: r.id }) }}" data-modal-title="Editar rol ({{ r.code }})" data-action="click->modal-form#open">
+                                    Editar
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay roles configurados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

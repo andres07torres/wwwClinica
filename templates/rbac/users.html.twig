@@ -1,0 +1,91 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Gestión de usuarios | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Gestión de Usuarios (RBAC)</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Gestión de usuarios</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Gestión de usuarios</h1>
+            <p class="text-muted small mb-0">Cuentas del personal clínico y administrativo, roles asignados y estado de acceso.</p>
+        </div>
+
+        <a href="{{ path('app_rbac_user_new') }}" class="btn btn-clinic btn-sm" data-modal-url="{{ path('app_rbac_user_new') }}" data-modal-title="Nuevo usuario" data-action="click->modal-form#open">
+            Nuevo usuario
+        </a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+            {% include 'admission/partials/table_search.html.twig' with {
+                action: path('app_rbac_users'),
+                search: search,
+                placeholder: 'Buscar por nombre o correo...',
+                ariaLabel: 'Buscar usuario'
+            } %}
+
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Usuario</th>
+                        <th class="small text-uppercase text-muted border-top-0">Roles</th>
+                        <th class="small text-uppercase text-muted border-top-0">Último acceso</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td class="align-middle">
+                                <div class="font-weight-bold text-dark">{{ u.fullName }}</div>
+                                <div class="small text-muted">{{ u.email }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                {% for role in u.roles %}
+                                    <span class="badge badge-clinic-info mr-1">{{ role }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="align-middle small text-muted">{{ u.lastLoginAt ? u.lastLoginAt|date('d/m/Y H:i') : 'Sin ingresos' }}</td>
+                            <td class="align-middle">
+                                <span class="badge {{ u.isActive ? 'badge-clinic-success' : 'badge-clinic-danger' }}">
+                                    {{ u.isActive ? 'Activo' : 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-right">
+                                <a href="{{ path('app_rbac_user_edit', { id: u.id }) }}" class="btn btn-sm btn-outline-secondary" data-modal-url="{{ path('app_rbac_user_edit', { id: u.id }) }}" data-modal-title="Editar usuario ({{ u.fullName }})" data-action="click->modal-form#open">
+                                    Editar
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay usuarios registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

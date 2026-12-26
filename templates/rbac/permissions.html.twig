@@ -1,0 +1,58 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Permisos por módulo | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Gestión de Usuarios (RBAC)</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Permisos por módulo</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Matriz de permisos por módulo</h1>
+            <p class="text-muted small mb-0">Resumen visual de acceso a cada módulo por perfil de usuario.</p>
+        </div>
+
+        <a href="{{ path('app_rbac_roles') }}" class="btn btn-outline-secondary btn-sm">Administrar roles</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Módulo</th>
+                        {% for r in roles %}
+                            <th class="small text-uppercase text-muted border-top-0 text-center">{{ r.name }}</th>
+                        {% else %}
+                            <th class="small text-uppercase text-muted border-top-0">Perfiles</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for label, key in modules %}
+                        <tr>
+                            <td class="align-middle font-weight-bold text-dark small">{{ label }}</td>
+                            {% for r in roles %}
+                                <td class="align-middle text-center">
+                                    {% if key in r.permissions %}
+                                        <span class="badge badge-clinic-success">Permitido</span>
+                                    {% else %}
+                                        <span class="text-muted small">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                            {% else %}
+                                <td class="text-muted small">Cree roles en "Roles y perfiles" para visualizar la matriz.</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}
