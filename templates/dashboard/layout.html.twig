@@ -12,7 +12,7 @@
     ></div>
 
     <aside id="appSidebar" class="app-sidebar" data-sidebar-target="sidebar">
-        <div class="sidebar-header">
+        <div class="sidebar-header d-flex align-items-center justify-content-between justify-content-lg-center">
             <a href="{{ path('app_home') }}">
                 <img
                     src="{{ asset('images/logos/sanuvela-horizontal-blanco-240.webp') }}"
@@ -20,6 +20,17 @@
                     class="sidebar-logo img-fluid"
                 >
             </a>
+            <button
+                type="button"
+                class="sidebar-close-btn d-lg-none"
+                data-action="click->sidebar#close"
+                aria-label="Cerrar menú"
+            >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
         </div>
 
 {% macro module_menu(id, label, items, icon_svg, open = false) %}
@@ -250,14 +261,16 @@
                     type="button"
                     id="btnSidebarToggle"
                     class="btn-sidebar-toggle d-lg-none mr-2 flex-shrink-0"
+                    data-sidebar-target="toggle"
                     data-action="click->sidebar#toggle"
+                    aria-expanded="false"
                     aria-label="Abrir menú"
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="3" y1="6" x2="21" y2="6"/>
-                        <line x1="3" y1="12" x2="21" y2="12"/>
-                        <line x1="3" y1="18" x2="21" y2="18"/>
-                    </svg>
+                    <span class="hamburger-bars" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
                 </button>
 
                 <div class="topbar-search" data-controller="topbar-search">

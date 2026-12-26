@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['sidebar', 'backdrop'];
+    static targets = ['sidebar', 'backdrop', 'toggle'];
 
     toggle() {
         if (!this.hasSidebarTarget) {
@@ -9,17 +9,23 @@ export default class extends Controller {
         }
 
         const isOpen = this.sidebarTarget.classList.toggle('is-open');
-        if (this.hasBackdropTarget) {
-            this.backdropTarget.classList.toggle('d-none', !isOpen);
-        }
+        this.syncState(isOpen);
     }
 
     close() {
         if (this.hasSidebarTarget) {
             this.sidebarTarget.classList.remove('is-open');
         }
+        this.syncState(false);
+    }
+
+    syncState(isOpen) {
         if (this.hasBackdropTarget) {
-            this.backdropTarget.classList.add('d-none');
+            this.backdropTarget.classList.toggle('d-none', !isOpen);
+        }
+        if (this.hasToggleTarget) {
+            this.toggleTarget.classList.toggle('is-active', isOpen);
+            this.toggleTarget.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
     }
 }
