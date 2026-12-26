@@ -6,6 +6,13 @@
         <title>{% block title %}Welcome!{% endblock %}</title>
         <link rel="icon" type="image/webp" href="{{ asset('images/logos/sanuvela-icono-color-32.webp') }}">
         <link rel="apple-touch-icon" href="{{ asset('images/logos/sanuvela-icono-color-180.webp') }}">
+        <script>
+            try {
+                if (localStorage.getItem('sanuvela_theme') === 'dark') {
+                    document.documentElement.dataset.theme = 'dark';
+                }
+            } catch (e) {}
+        </script>
         {% block stylesheets %}
             {{ vite_entry_link_tags('app') }}
         {% endblock %}

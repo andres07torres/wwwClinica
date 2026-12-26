@@ -31,12 +31,28 @@
 }
 
 :root {
-    --clinic-teal: #12595e;
-    --clinic-teal-hover: #0e474b;
-    --clinic-surface: #f7f8f7;
-    --clinic-ink: #1e2424;
-    --clinic-muted: #5f6c6c;
-    --clinic-border: #b8c2c2;
+    --clinic-teal: #0369a1;
+    --clinic-teal-hover: #075985;
+    --clinic-teal-dark: #0c2d48;
+    --clinic-accent: #06b6d4;
+    --clinic-accent-soft: #22d3ee;
+
+    --clinic-bg: #f8fafc;
+    --clinic-surface: #ffffff;
+    --clinic-auth-surface: #f7f8f9;
+    --clinic-ink: #14212b;
+    --clinic-muted: #526071;
+    --clinic-border: #e2e8f0;
+    --clinic-input-border: #cbd5e1;
+
+    --clinic-success: #16a34a;
+    --clinic-success-bg: #dcfce7;
+    --clinic-warning: #d97706;
+    --clinic-warning-bg: #fef3c7;
+    --clinic-danger: #dc2626;
+    --clinic-danger-bg: #fee2e2;
+    --clinic-info: #0284c7;
+    --clinic-info-bg: #e0f2fe;
 }
 
 body {
@@ -73,9 +89,9 @@ body {
     inset: 0;
     background: linear-gradient(
         105deg,
-        rgba(12, 63, 67, 0.92) 0%,
-        rgba(18, 89, 94, 0.82) 52%,
-        rgba(18, 89, 94, 0.56) 100%
+        rgba(12, 45, 72, 0.90) 0%,
+        rgba(3, 105, 161, 0.74) 52%,
+        rgba(3, 105, 161, 0.50) 100%
     );
     z-index: 1;
 }
@@ -152,7 +168,7 @@ body {
 }
 
 .auth-form-panel {
-    background-color: var(--clinic-surface);
+    background-color: var(--clinic-auth-surface);
 }
 
 .auth-form-card {
@@ -176,9 +192,9 @@ body {
 
 .auth-form-card .form-control {
     height: calc(2.75rem + 2px);
-    border: 1px solid var(--clinic-border);
+    border: 1px solid var(--clinic-input-border);
     border-radius: 0.5rem;
-    background-color: #ffffff;
+    background-color: var(--clinic-surface);
     color: var(--clinic-ink);
     padding: 0.6rem 0.9rem;
 }
@@ -309,10 +325,10 @@ body {
    Dashboard Layout (Sidebar + Topbar)
    ========================================================= */
 :root {
-    --dash-panel: #0f3f43;
-    --dash-panel-ink: #e8eef3;
-    --dash-panel-mute: #9bb5b8;
-    --dash-accent: #f59e0b;
+    --dash-panel: #0c2d48;
+    --dash-panel-ink: #e2eef7;
+    --dash-panel-mute: #9bb8cf;
+    --dash-accent: #22d3ee;
     --dash-signal: #34d399;
     --dash-bg: #f8fafc;
 }
@@ -424,7 +440,7 @@ body {
 }
 
 .sidebar-link.active {
-    background-color: rgba(20, 184, 166, 0.18);
+    background-color: rgba(34, 211, 238, 0.16);
     color: #ffffff;
     font-weight: 600;
 }
@@ -437,7 +453,7 @@ body {
     bottom: 8px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background-color: #5eead4;
+    background-color: #22d3ee;
 }
 
 .sidebar-link-main {
@@ -660,7 +676,7 @@ body {
 
 .topbar-user-trigger:hover,
 .topbar-user-trigger:focus {
-    box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.35);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.35);
     outline: none;
 }
 
@@ -669,9 +685,8 @@ body {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform-origin: 100% 0;
-    transform: translateY(-8px) scale(0.94);
-    transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.24s ease;
+    transform: translateY(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 0;
@@ -692,7 +707,7 @@ body {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
 }
 
 .app-topbar .dropdown-menu-right {
@@ -886,9 +901,9 @@ body {
 .topbar-search-input:focus {
     outline: none;
     background-color: #ffffff;
-    border-color: #5eead4;
+    border-color: #22d3ee;
     color: var(--clinic-ink);
-    box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.25);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
 }
 
 .topbar-search-input:focus::placeholder {
@@ -994,4 +1009,185 @@ body {
 .sidebar-sublink.is-highlighted {
     background-color: rgba(20, 184, 166, 0.25);
     color: #ffffff;
+}
+
+/* Semantic Clinic Badges */
+.badge-clinic-success {
+    background-color: var(--clinic-success-bg);
+    color: #166534;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+    border-radius: 6px;
+}
+
+.badge-clinic-warning {
+    background-color: var(--clinic-warning-bg);
+    color: #92400e;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+    border-radius: 6px;
+}
+
+.badge-clinic-danger {
+    background-color: var(--clinic-danger-bg);
+    color: #991b1b;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+    border-radius: 6px;
+}
+
+.badge-clinic-info {
+    background-color: var(--clinic-info-bg);
+    color: #075985;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+    border-radius: 6px;
+}
+
+.badge-clinic-neutral {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+    border-radius: 6px;
+}
+
+/* =========================================================
+   Dark Mode (Modo Noche)
+   ========================================================= */
+:root[data-theme="dark"] {
+    --clinic-bg: #071420;
+    --clinic-surface: #0d2030;
+    --clinic-auth-surface: #071420;
+    --clinic-ink: #e2eef7;
+    --clinic-muted: #9bb8cf;
+    --clinic-border: #16324a;
+    --clinic-input-border: #214666;
+    --dash-panel: #081e30;
+    --dash-bg: #071420;
+}
+
+[data-theme="dark"] .app-layout,
+[data-theme="dark"] .app-content {
+    background-color: var(--clinic-bg);
+    color: var(--clinic-ink);
+}
+
+[data-theme="dark"] .card,
+[data-theme="dark"] .card-header {
+    background-color: var(--clinic-surface) !important;
+    border-color: var(--clinic-border) !important;
+    color: var(--clinic-ink);
+}
+
+[data-theme="dark"] .text-dark {
+    color: var(--clinic-ink) !important;
+}
+
+[data-theme="dark"] .text-muted {
+    color: var(--clinic-muted) !important;
+}
+
+[data-theme="dark"] .table {
+    color: var(--clinic-ink);
+}
+
+[data-theme="dark"] .table td,
+[data-theme="dark"] .table th,
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-top {
+    border-color: var(--clinic-border) !important;
+}
+
+[data-theme="dark"] .table .thead-light th {
+    background-color: #0d1c20;
+    color: var(--clinic-muted);
+    border-color: var(--clinic-border);
+}
+
+[data-theme="dark"] .table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--clinic-ink);
+}
+
+[data-theme="dark"] .form-control {
+    background-color: #0d1c20;
+    border-color: var(--clinic-input-border);
+    color: var(--clinic-ink);
+}
+
+[data-theme="dark"] .form-control::placeholder {
+    color: #7c9599;
+}
+
+[data-theme="dark"] .app-topbar .dropdown-menu,
+[data-theme="dark"] .topbar-search-results {
+    background-color: var(--clinic-surface);
+    border-color: var(--clinic-border);
+}
+
+[data-theme="dark"] .user-dropdown-header {
+    background-color: var(--clinic-surface);
+    border-bottom-color: var(--clinic-border);
+}
+
+[data-theme="dark"] .user-dropdown-email,
+[data-theme="dark"] .topbar-search-empty {
+    color: var(--clinic-muted);
+}
+
+[data-theme="dark"] .user-dropdown-item {
+    color: var(--clinic-ink);
+}
+
+[data-theme="dark"] .user-dropdown-item:hover,
+[data-theme="dark"] .topbar-search-item:hover,
+[data-theme="dark"] .topbar-search-item.is-active {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="dark"] .topbar-search-item-group,
+[data-theme="dark"] .badge-clinic-neutral {
+    background-color: #183036;
+    color: #c5d6d9;
+}
+
+[data-theme="dark"] .badge-clinic-success {
+    background-color: rgba(22, 163, 74, 0.22);
+    color: #86efac;
+}
+
+[data-theme="dark"] .badge-clinic-info {
+    background-color: rgba(2, 132, 199, 0.24);
+    color: #7dd3fc;
+}
+
+[data-theme="dark"] .dropdown-divider {
+    border-top-color: var(--clinic-border);
+}
+
+[data-theme="dark"] .badge-light {
+    background-color: #183036;
+    color: var(--clinic-muted);
+    border-color: var(--clinic-border) !important;
+}
+
+/* Modal Styling & Dark Mode */
+.modal-content {
+    border-radius: 12px;
+}
+
+[data-theme="dark"] .modal-content {
+    background-color: var(--clinic-surface);
+    color: var(--clinic-ink);
+    border: 1px solid var(--clinic-border) !important;
+}
+
+[data-theme="dark"] .modal-header {
+    border-bottom-color: var(--clinic-border);
+}
+
+[data-theme="dark"] .modal-header .close {
+    color: var(--clinic-ink);
+    text-shadow: none;
 }
