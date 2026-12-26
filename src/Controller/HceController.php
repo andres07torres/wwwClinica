@@ -27,8 +27,11 @@ use App\Repository\SoapNoteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -295,6 +298,7 @@ final class HceController extends AbstractController
     }
 
     #[Route('/adjuntos', name: 'app_hce_attachments', methods: ['GET'])]
+    #[IsGranted(new Expression("is_granted('ROLE_MEDICO') or is_granted('ROLE_ENFERMERIA') or is_granted('ROLE_ADMIN')"))]
     public function attachments(ClinicalAttachmentRepository $repository): Response
     {
         return $this->render('hce/attachments.html.twig', [
@@ -303,10 +307,11 @@ final class HceController extends AbstractController
     }
 
     #[Route('/adjuntos/nuevo', name: 'app_hce_attachment_new', methods: ['GET', 'POST'])]
+    #[IsGranted(new Expression("is_granted('ROLE_MEDICO') or is_granted('ROLE_ENFERMERIA') or is_granted('ROLE_ADMIN')"))]
     public function newAttachment(
         Request $request,
         EntityManagerInterface $em,
-        #[Autowire('%kernel.project_dir%/public/uploads/hce')] string $uploadDir,
+        #[Autowire('%kernel.project_dir%/var/uploads/hce')] string $uploadDir,
     ): Response {
         $item = new ClinicalAttachment();
         $form = $this->createForm(ClinicalAttachmentType::class, $item);
@@ -321,7 +326,7 @@ final class HceController extends AbstractController
                 }
                 $filename = sprintf('%s.%s', bin2hex(random_bytes(8)), $file->guessExtension() ?: 'bin');
                 $file->move($uploadDir, $filename);
-                $item->setFilePath('uploads/hce/'.$filename);
+                $item->setFilePath('var/uploads/hce/'.$filename);
             }
 
             $em->persist($item);
@@ -342,6 +347,27 @@ final class HceController extends AbstractController
                 'cancelRoute' => 'app_hce_attachments',
             ],
         );
+    }
+
+    #[Route('/adjuntos/{id}/descargar', name: 'app_hce_attachment_download', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[IsGranted(new Expression("is_granted('ROLE_MEDICO') or is_granted('ROLE_ENFERMERIA') or is_granted('ROLE_ADMIN')"))]
+    public function downloadAttachment(
+        ClinicalAttachment $attachment,
+        #[Autowire('%kernel.project_dir%')] string $projectDir,
+    ): Response {
+        $relativePath = (string) $attachment->getFilePath();
+        if ($relativePath === '') {
+            throw $this->createNotFoundException('Archivo no encontrado.');
+        }
+
+        $baseUploadDir = realpath($projectDir.'/var/uploads/hce');
+        $fullPath = realpath($projectDir.'/'.$relativePath);
+        if ($baseUploadDir === false || $fullPath === false || !str_starts_with($fullPath, $baseUploadDir) || !is_file($fullPath)) {
+            throw $this->createNotFoundException('Archivo no disponible.');
+        }
+
+        return (new BinaryFileResponse($fullPath))
+            ->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, basename($fullPath));
     }
 
     #[Route('/cierre', name: 'app_hce_signoff', methods: ['GET'])]

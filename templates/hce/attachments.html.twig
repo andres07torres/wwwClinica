@@ -60,7 +60,7 @@
                             <td class="align-middle"><span class="badge badge-clinic-neutral">{{ item.category }}</span></td>
                             <td class="align-middle text-right">
                                 {% if item.filePath %}
-                                    <a href="{{ asset(item.filePath) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Ver archivo</a>
+                                    <a href="{{ path('app_hce_attachment_download', { id: item.id }) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Ver archivo</a>
                                 {% else %}
                                     <span class="small text-muted">Sin archivo</span>
                                 {% endif %}

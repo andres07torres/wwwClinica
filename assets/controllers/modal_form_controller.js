@@ -19,7 +19,7 @@ export default class extends Controller {
             this.titleTarget.textContent = title;
         }
 
-        this.bodyTarget.innerHTML = '<div class="text-center text-muted py-4">Cargando...</div>';
+        this.bodyTarget.innerHTML = this.buildFormSkeleton();
         $(this.modalTarget).modal('show');
 
         try {
@@ -72,5 +72,34 @@ export default class extends Controller {
                 submitButton.disabled = false;
             }
         }
+    }
+
+    buildFormSkeleton() {
+        return `
+            <div aria-busy="true" aria-label="Cargando formulario">
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <span class="skeleton-box skeleton-label"></span>
+                        <span class="skeleton-box skeleton-input"></span>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <span class="skeleton-box skeleton-label"></span>
+                        <span class="skeleton-box skeleton-input"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <span class="skeleton-box skeleton-label" style="width: 28%;"></span>
+                    <span class="skeleton-box skeleton-input"></span>
+                </div>
+                <div class="form-group mb-3">
+                    <span class="skeleton-box skeleton-label" style="width: 34%;"></span>
+                    <span class="skeleton-box skeleton-input" style="height: 4.5rem;"></span>
+                </div>
+                <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+                    <span class="skeleton-box skeleton-btn mr-2"></span>
+                    <span class="skeleton-box skeleton-btn"></span>
+                </div>
+            </div>
+        `;
     }
 }

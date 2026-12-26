@@ -3,11 +3,11 @@
 namespace App\EventSubscriber;
 
 use App\Service\AuditLogger;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
-use Symfony\Bundle\SecurityBundle\Security;
 
 final class AuditSubscriber implements EventSubscriberInterface
 {
@@ -21,7 +21,7 @@ final class AuditSubscriber implements EventSubscriberInterface
     {
         return [
             LoginSuccessEvent::class => 'onLoginSuccess',
-            KernelEvents::CONTROLLER => 'onKernelController',
+            KernelEvents::RESPONSE => 'onKernelResponse',
         ];
     }
 
@@ -37,9 +37,14 @@ final class AuditSubscriber implements EventSubscriberInterface
         );
     }
 
-    public function onKernelController(ControllerEvent $event): void
+    public function onKernelResponse(ResponseEvent $event): void
     {
         if (!$event->isMainRequest()) {
+            return;
+        }
+
+        $statusCode = $event->getResponse()->getStatusCode();
+        if ($statusCode < 200 || $statusCode >= 300) {
             return;
         }
 
@@ -49,14 +54,23 @@ final class AuditSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (!$this->security->getUser()) {
+        $user = $this->security->getUser();
+        if (!$user) {
             return;
         }
+
+        $attachmentId = $request->attributes->get('attachment');
+        $entityType = $attachmentId !== null ? 'ClinicalAttachment' : 'User';
+        $entityId = is_object($attachmentId) && method_exists($attachmentId, 'getId')
+            ? (string) $attachmentId->getId()
+            : ($request->attributes->has('id') ? (string) $request->attributes->get('id') : (method_exists($user, 'getId') ? (string) $user->getId() : null));
 
         $this->auditLogger->log(
             'ACCESS_HCE',
             'Historia Clínica (HCE)',
-            sprintf('Acceso a ruta clínica %s (%s).', $route, $request->getPathInfo()),
+            sprintf('Acceso a ruta clínica %s (%s) por usuario #%s.', $route, $request->getPathInfo(), method_exists($user, 'getId') ? (string) $user->getId() : $user->getUserIdentifier()),
+            $entityType,
+            $entityId,
         );
     }
 }
