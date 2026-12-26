@@ -596,12 +596,34 @@ body {
 }
 
 @media (max-width: 767.98px) {
+    html,
+    body {
+        overflow-x: hidden;
+        max-width: 100%;
+    }
+
     .app-topbar {
-        padding: 0 12px;
+        padding: 0 10px;
+        gap: 6px;
+    }
+
+    .topbar-search-input {
+        padding: 0 10px 0 34px;
     }
 
     .topbar-clock-simple {
-        font-size: 12.5px;
+        font-size: 12px;
+    }
+
+    .topbar-action-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .app-content {
+        padding: 14px;
+        overflow-x: hidden;
+        max-width: 100%;
     }
 }
 
@@ -624,6 +646,8 @@ body {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .topbar-action-btn {
@@ -1289,6 +1313,43 @@ body {
 [data-theme="dark"] .table-search-box {
     background-color: #0d1c20;
     border-color: var(--clinic-input-border);
+}
+
+[data-controller="table-refresh"] > .card-header {
+    flex-wrap: nowrap !important;
+    gap: 0.5rem;
+}
+
+[data-controller="table-refresh"] > .card-header > form {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 0 !important;
+}
+
+[data-controller="table-refresh"] > .card-header [data-table-refresh-target="button"] {
+    flex-shrink: 0;
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+}
+
+.app-content .d-flex.justify-content-between > .btn-clinic {
+    margin-left: auto;
+}
+
+.topbar-user-trigger,
+.user-dropdown-avatar,
+.sidebar-avatar {
+    overflow: hidden;
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
 }
 
 /* Animated Hamburger & Mobile Sidebar Close Button */

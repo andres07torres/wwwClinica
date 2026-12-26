@@ -1,0 +1,79 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Notificaciones | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div class="mb-2 mb-md-0">
+        <div class="small text-muted mb-1">
+            <a href="{{ path('app_home') }}" class="text-muted">Inicio</a>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Notificaciones</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Centro de notificaciones</h1>
+        <p class="text-muted small mb-0">Alertas operativas, clínicas, de farmacia y laboratorio pendientes en el sistema.</p>
+    </div>
+
+    {% if unreadCount > 0 %}
+        <form method="post" action="{{ path('app_notifications_mark_read') }}">
+            <input type="hidden" name="key" value="all">
+            <input type="hidden" name="_token" value="{{ csrf_token('notifications_read') }}">
+            <button type="submit" class="btn btn-clinic btn-sm">Marcar todas como leídas</button>
+        </form>
+    {% endif %}
+</div>
+
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+        </div>
+    {% endfor %}
+{% endfor %}
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="thead-light">
+                <tr>
+                    <th class="small text-uppercase text-muted border-top-0">Notificación</th>
+                    <th class="small text-uppercase text-muted border-top-0">Módulo</th>
+                    <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                    <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in notifications %}
+                    <tr class="{{ n.isRead ? 'text-muted' : '' }}">
+                        <td class="align-middle">
+                            <div class="d-flex align-items-center">
+                                <span class="rounded-circle mr-2 flex-shrink-0" style="width: 9px; height: 9px; background-color: {{ n.level == 'danger' ? '#ef4444' : (n.level == 'warning' ? '#f59e0b' : '#0369a1') }};"></span>
+                                <span class="{{ n.isRead ? '' : 'font-weight-bold text-dark' }}">{{ n.title }}</span>
+                            </div>
+                        </td>
+                        <td class="align-middle small text-muted">{{ n.detail }}</td>
+                        <td class="align-middle">
+                            <span class="badge {{ n.isRead ? 'badge-light border text-muted' : 'badge-clinic-warning' }}">
+                                {{ n.isRead ? 'Leída' : 'No leída' }}
+                            </span>
+                        </td>
+                        <td class="align-middle text-right">
+                            <a href="{{ n.url }}" class="btn btn-sm btn-outline-secondary mr-1">Abrir</a>
+                            {% if not n.isRead %}
+                                <form method="post" action="{{ path('app_notifications_mark_read') }}" class="d-inline">
+                                    <input type="hidden" name="key" value="{{ n.key }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('notifications_read') }}">
+                                    <button type="submit" class="btn btn-sm btn-clinic">Marcar leída</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No tienes notificaciones en este momento.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

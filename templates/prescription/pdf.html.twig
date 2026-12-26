@@ -3,6 +3,7 @@
 {% block title %}Emisión PDF | Sanuvela{% endblock %}
 
 {% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
     <div class="mb-3">
         <div class="small text-muted mb-1">
             <span>Recetas (e-Rx)</span>
@@ -10,8 +11,17 @@
             <span class="font-weight-bold text-dark">Emisión PDF</span>
         </div>
         <h1 class="h4 font-weight-bold text-dark mb-1">Emisión PDF</h1>
-        <p class="text-muted small mb-0">Generación de receta médica imprimible o exportable a PDF.</p>
+        <p class="text-muted small mb-0">Firma electrónica con certificado .p12 y generación de receta médica imprimible o exportable a PDF.</p>
     </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
 
     <div class="card border-0 shadow-sm" data-controller="table-refresh">
         <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
@@ -34,7 +44,7 @@
                         <th class="small text-uppercase text-muted border-top-0">Código</th>
                         <th class="small text-uppercase text-muted border-top-0">Paciente</th>
                         <th class="small text-uppercase text-muted border-top-0">Medicamento</th>
-                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0">Firma electrónica</th>
                         <th class="small text-uppercase text-muted border-top-0 text-right">Documento</th>
                     </tr>
                 </thead>
@@ -47,12 +57,18 @@
                                 <div class="small text-muted">{{ rx.prescribedAt|date('d/m/Y') }}</div>
                             </td>
                             <td class="align-middle small text-dark">{{ rx.medication }}</td>
-                            <td class="align-middle">
-                                <span class="badge {{ rx.validationStatus == 'Validada' ? 'badge-clinic-success' : 'badge-clinic-warning' }}">
-                                    {{ rx.validationStatus }}
-                                </span>
+                            <td class="align-middle small">
+                                {% if rx.isDigitallySigned %}
+                                    <span class="badge badge-clinic-success">Firmada (.p12)</span>
+                                    <div class="text-muted mt-1">{{ rx.digitalSignerCn }}</div>
+                                {% else %}
+                                    <span class="badge badge-clinic-warning">Sin firma .p12</span>
+                                {% endif %}
                             </td>
                             <td class="align-middle text-right">
+                                <a href="{{ path('app_rx_sign_p12', { id: rx.id }) }}" class="btn btn-sm btn-outline-secondary mr-1" data-modal-url="{{ path('app_rx_sign_p12', { id: rx.id }) }}" data-modal-title="Firma electrónica .p12 ({{ rx.prescriptionCode }})" data-action="click->modal-form#open">
+                                    {{ rx.isDigitallySigned ? 'Re-firmar .p12' : 'Firmar .p12' }}
+                                </a>
                                 <a href="{{ path('app_rx_print', { id: rx.id }) }}" target="_blank" class="btn btn-sm btn-clinic">
                                     Imprimir / PDF
                                 </a>
@@ -65,4 +81,7 @@
             </table>
         </div>
     </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
 {% endblock %}

@@ -66,7 +66,7 @@ final class ReportsController extends AbstractController
 
         $topDiagnoses = [];
         foreach ($diagnoses as $d) {
-            $key = trim(($d->getCieCode() ? $d->getCieCode().' - ' : '').$d->getDescription());
+            $key = trim(($d->getCode() ? $d->getCode().' - ' : '').$d->getDescription());
             if ($key !== '') {
                 $topDiagnoses[$key] = ($topDiagnoses[$key] ?? 0) + 1;
             }

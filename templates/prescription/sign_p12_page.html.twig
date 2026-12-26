@@ -1,0 +1,20 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Firmar receta (.p12) | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3">
+    <h1 class="h4 font-weight-bold text-dark mb-1">Firmar receta con certificado .p12</h1>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        {% include 'prescription/partials/sign_p12_form.html.twig' with {
+            form: form,
+            rx: rx,
+            formAction: formAction,
+            isModal: false
+        } %}
+    </div>
+</div>
+{% endblock %}

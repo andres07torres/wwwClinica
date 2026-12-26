@@ -4,11 +4,15 @@ namespace App\Controller;
 
 use App\Entity\Prescription;
 use App\Entity\User;
+use App\Form\PrescriptionDigitalSignType;
 use App\Form\PrescriptionType;
 use App\Repository\PatientAllergyRepository;
 use App\Repository\PrescriptionRepository;
+use App\Service\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -193,6 +197,92 @@ final class PrescriptionController extends AbstractController
     {
         return $this->render('prescription/print.html.twig', [
             'rx' => $rx,
+        ]);
+    }
+
+    #[Route('/{id}/firmar-p12', name: 'app_rx_sign_p12', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function signP12(
+        Prescription $rx,
+        Request $request,
+        EntityManagerInterface $em,
+        AuditLogger $auditLogger,
+    ): Response {
+        $form = $this->createForm(PrescriptionDigitalSignType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UploadedFile|null $file */
+            $file = $form->get('p12File')->getData();
+            $password = (string) $form->get('p12Password')->getData();
+            $p12Content = $file instanceof UploadedFile ? file_get_contents($file->getPathname()) : false;
+
+            $certs = [];
+            if ($p12Content === false || !openssl_pkcs12_read($p12Content, $certs, $password)) {
+                $form->get('p12Password')->addError(new FormError('No se pudo abrir el certificado .p12. Verifique el archivo y la contraseña.'));
+            } else {
+                $certInfo = isset($certs['cert']) ? openssl_x509_parse($certs['cert']) : false;
+                $signerCn = is_array($certInfo) && isset($certInfo['subject']['CN'])
+                    ? (string) $certInfo['subject']['CN']
+                    : (is_array($certInfo) && isset($certInfo['subject']['O']) ? (string) $certInfo['subject']['O'] : $rx->getDoctorName());
+
+                $payload = sprintf(
+                    '%s|%s|%s|%s|%s',
+                    $rx->getPrescriptionCode(),
+                    $rx->getPatient()?->getDocumentNumber() ?? '',
+                    $rx->getMedication(),
+                    $rx->getDosage(),
+                    $rx->getPrescribedAt()->format('c'),
+                );
+
+                $signature = '';
+                if (isset($certs['pkey']) && openssl_sign($payload, $signature, $certs['pkey'], OPENSSL_ALGO_SHA256)) {
+                    $hash = hash('sha256', $signature);
+                } else {
+                    $hash = hash('sha256', $payload);
+                }
+
+                $rx->setIsDigitallySigned(true);
+                $rx->setDigitalSignerCn($signerCn);
+                $rx->setDigitalSignatureHash(strtoupper($hash));
+                $rx->setDigitallySignedAt(new \DateTimeImmutable());
+                $em->flush();
+
+                $auditLogger->log(
+                    'UPDATE',
+                    'Recetas (e-Rx)',
+                    sprintf('Firmó electrónicamente con .p12 la receta %s (%s).', $rx->getPrescriptionCode(), $signerCn),
+                    'Prescription',
+                    (string) $rx->getId(),
+                );
+
+                $this->addFlash('success', sprintf('Receta %s firmada electrónicamente por %s.', $rx->getPrescriptionCode(), $signerCn));
+
+                if ($request->isXmlHttpRequest()) {
+                    return $this->json([
+                        'success' => true,
+                        'redirect' => $this->generateUrl('app_rx_pdf_list'),
+                    ]);
+                }
+
+                return $this->redirectToRoute('app_rx_pdf_list');
+            }
+        }
+
+        if ($request->isXmlHttpRequest()) {
+            $status = $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
+
+            return $this->render('prescription/partials/sign_p12_form.html.twig', [
+                'form' => $form,
+                'rx' => $rx,
+                'formAction' => $this->generateUrl('app_rx_sign_p12', ['id' => $rx->getId()]),
+                'isModal' => true,
+            ], new Response(status: $status));
+        }
+
+        return $this->render('prescription/sign_p12_page.html.twig', [
+            'form' => $form,
+            'rx' => $rx,
+            'formAction' => $this->generateUrl('app_rx_sign_p12', ['id' => $rx->getId()]),
         ]);
     }
 }

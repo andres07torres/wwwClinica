@@ -52,6 +52,7 @@
                         <th class="small text-uppercase text-muted border-top-0">Total / Copago</th>
                         <th class="small text-uppercase text-muted border-top-0">Medio</th>
                         <th class="small text-uppercase text-muted border-top-0">Caja</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Ticket</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -71,9 +72,13 @@
                                 <div>{{ p.cashierName }}</div>
                                 <div>{{ p.paidAt|date('d/m/Y H:i') }}</div>
                             </td>
+                            <td class="align-middle text-right">
+                                <a href="{{ path('app_billing_payment_ticket', { id: p.id, width: '58' }) }}" target="_blank" class="btn btn-sm btn-outline-secondary mr-1" title="Imprimir ticket 58mm">58mm</a>
+                                <a href="{{ path('app_billing_payment_ticket', { id: p.id, width: '80' }) }}" target="_blank" class="btn btn-sm btn-clinic" title="Imprimir ticket 80mm">80mm</a>
+                            </td>
                         </tr>
                     {% else %}
-                        <tr><td colspan="5" class="text-center text-muted py-4">No hay cobros registrados.</td></tr>
+                        <tr><td colspan="6" class="text-center text-muted py-4">No hay cobros registrados.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

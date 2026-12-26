@@ -242,6 +242,12 @@ final class MvpPostFlowsTest extends WebTestCase
             self::assertNotNull($payment);
             $paymentId = $payment->getId();
 
+            // Verificar ticket térmico 58mm y 80mm
+            $client->request('GET', sprintf('/facturacion/cobros/%d/ticket?width=58', $paymentId));
+            self::assertResponseIsSuccessful();
+            $client->request('GET', sprintf('/facturacion/cobros/%d/ticket?width=80', $paymentId));
+            self::assertResponseIsSuccessful();
+
             // 2. Cierre de caja POST
             $crawlerClose = $client->request('GET', '/facturacion/cierre-caja/nuevo');
             self::assertResponseIsSuccessful();

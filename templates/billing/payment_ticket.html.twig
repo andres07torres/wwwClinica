@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket {{ payment.receiptNumber }} ({{ width }}mm) | Sanuvela</title>
+    <style>
+        @page {
+            size: {{ width }}mm auto;
+            margin: 2mm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: {{ width == '58' ? '11px' : '12px' }};
+            line-height: 1.35;
+            color: #000000;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 16px;
+        }
+        .toolbar {
+            max-width: {{ width }}mm;
+            margin: 0 auto 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+        .toolbar a,
+        .toolbar button {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .toolbar .active {
+            background: #0369a1;
+            border-color: #0369a1;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .toolbar .print-btn {
+            background: #0c2d48;
+            border-color: #0c2d48;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .ticket {
+            width: {{ width }}mm;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: {{ width == '58' ? '3mm' : '4mm' }};
+            border: 1px dashed #cbd5e1;
+        }
+        .center {
+            text-align: center;
+        }
+        .bold {
+            font-weight: 700;
+        }
+        .divider {
+            border-top: 1px dashed #000000;
+            margin: 6px 0;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        @media print {
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+            .toolbar {
+                display: none;
+            }
+            .ticket {
+                width: 100%;
+                border: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <a href="{{ path('app_billing_payment_ticket', { id: payment.id, width: '58' }) }}" class="{{ width == '58' ? 'active' : '' }}">58 mm</a>
+        <a href="{{ path('app_billing_payment_ticket', { id: payment.id, width: '80' }) }}" class="{{ width == '80' ? 'active' : '' }}">80 mm</a>
+        <button type="button" class="print-btn" onclick="window.print()">Imprimir</button>
+        <a href="{{ path('app_billing_payments') }}">Volver</a>
+    </div>
+
+    <div class="ticket">
+        <div class="center bold" style="font-size: {{ width == '58' ? '13px' : '15px' }};">SANUVELA CLÍNICA</div>
+        <div class="center">COMPROBANTE DE COBRO</div>
+        <div class="center">Recibo: {{ payment.receiptNumber }}</div>
+
+        <div class="divider"></div>
+
+        <div><span class="bold">Fecha:</span> {{ payment.paidAt|date('d/m/Y H:i') }}</div>
+        <div><span class="bold">Paciente:</span> {{ payment.patient.fullName }}</div>
+        <div><span class="bold">Doc/NHC:</span> {{ payment.patient.nhc ?? payment.patient.documentNumber }}</div>
+
+        <div class="divider"></div>
+
+        <div class="bold">Detalle:</div>
+        <div>{{ payment.concept }}</div>
+
+        <div class="divider"></div>
+
+        <div class="row"><span>Copago:</span><span>${{ payment.copayAmount|number_format(2) }}</span></div>
+        <div class="row bold" style="font-size: {{ width == '58' ? '13px' : '14px' }};"><span>TOTAL:</span><span>${{ payment.totalAmount|number_format(2) }}</span></div>
+        <div class="row"><span>Medio:</span><span>{{ payment.paymentMethod }}</span></div>
+
+        <div class="divider"></div>
+
+        <div><span class="bold">Cajero:</span> {{ payment.cashierName }}</div>
+        <div class="center" style="margin-top: 8px;">Gracias por su confianza</div>
+    </div>
+</body>
+</html>

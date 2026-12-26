@@ -113,6 +113,17 @@ final class BillingController extends AbstractController
         );
     }
 
+    #[Route('/cobros/{id}/ticket', name: 'app_billing_payment_ticket', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function printPaymentTicket(BillingPayment $payment, Request $request): Response
+    {
+        $width = $request->query->get('width') === '58' ? '58' : '80';
+
+        return $this->render('billing/payment_ticket.html.twig', [
+            'payment' => $payment,
+            'width' => $width,
+        ]);
+    }
+
     #[Route('/facturas', name: 'app_billing_invoices', methods: ['GET'])]
     public function invoices(Request $request, ElectronicInvoiceRepository $repository): Response
     {

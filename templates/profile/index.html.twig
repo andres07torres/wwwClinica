@@ -1,0 +1,165 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Mi Perfil | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+    <div class="small text-muted mb-1">
+        <a href="{{ path('app_home') }}" class="text-muted">Inicio</a>
+        <span class="mx-1">/</span>
+        <span class="font-weight-bold text-dark">Mi Perfil</span>
+    </div>
+    <h1 class="h4 font-weight-bold text-dark mb-1">Gestionar mi perfil</h1>
+    <p class="text-muted small mb-0">Actualiza tu información personal, foto de perfil y contraseña de acceso.</p>
+</div>
+
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+        </div>
+    {% endfor %}
+{% endfor %}
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm text-center p-4">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle overflow-hidden" style="width: 96px; height: 96px; background-color: #0c2d48; color: #ffffff; font-size: 1.75rem; font-weight: 700;">
+                {% if user.avatarPath %}
+                    <img src="{{ path('app_profile_avatar', { id: user.id }) }}" alt="{{ user.fullName }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    {{ user.fullName|split(' ')|slice(0, 2)|map(w => w|slice(0, 1)|upper)|join }}
+                {% endif %}
+            </div>
+            <h2 class="h6 font-weight-bold text-dark mb-1">{{ user.fullName }}</h2>
+            <div class="small text-muted mb-2">{{ user.email }}</div>
+            {% if user.jobTitle %}
+                <span class="badge badge-clinic-info align-self-center mb-2">{{ user.jobTitle }}</span>
+            {% endif %}
+            <div class="small text-muted">
+                {% for role in user.roles %}
+                    <span class="badge badge-light border mr-1">{{ role }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom pt-3 pb-0 px-3">
+                <ul class="nav nav-tabs border-bottom-0" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link {{ activeTab == 'info' ? 'active font-weight-bold' : '' }}" href="{{ path('app_profile', { tab: 'info' }) }}">Información personal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ activeTab == 'foto' ? 'active font-weight-bold' : '' }}" href="{{ path('app_profile', { tab: 'foto' }) }}">Foto de perfil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ activeTab == 'password' ? 'active font-weight-bold' : '' }}" href="{{ path('app_profile', { tab: 'password' }) }}">Cambiar contraseña</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="mx-auto" style="max-width: 560px;">
+                {% if activeTab == 'foto' %}
+                    {{ form_start(photoForm, { attr: { novalidate: 'novalidate', 'data-controller': 'image-preview' } }) }}
+                        <div class="text-center mb-3">
+                            <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle overflow-hidden border" style="width: 112px; height: 112px; background-color: #0c2d48; color: #ffffff; font-size: 1.75rem; font-weight: 700;">
+                                <img
+                                    src="{{ user.avatarPath ? path('app_profile_avatar', { id: user.id }) : '' }}"
+                                    alt="Vista previa de perfil"
+                                    data-image-preview-target="preview"
+                                    class="{{ user.avatarPath ? '' : 'd-none' }}"
+                                    style="width: 100%; height: 100%; object-fit: cover;"
+                                >
+                                <span data-image-preview-target="placeholder" class="{{ user.avatarPath ? 'd-none' : '' }}">
+                                    {{ user.fullName|split(' ')|slice(0, 2)|map(w => w|slice(0, 1)|upper)|join }}
+                                </span>
+                            </div>
+                            <div class="small text-muted mt-2">Vista previa de foto</div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            {{ form_label(photoForm.avatarFile) }}
+                            {{ form_widget(photoForm.avatarFile, { attr: {
+                                class: 'form-control-file' ~ (photoForm.avatarFile.vars.errors|length ? ' is-invalid' : ''),
+                                'data-image-preview-target': 'input',
+                                'data-action': 'change->image-preview#change'
+                            } }) }}
+                            {% if photoForm.avatarFile.vars.errors|length %}<div class="invalid-feedback d-block">{{ form_errors(photoForm.avatarFile) }}</div>{% endif %}
+                        </div>
+                        <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+                            <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+                            <a href="{{ path('app_home') }}" class="btn btn-secondary{{ user.avatarPath ? ' mr-2' : '' }}">Cancelar</a>
+                            {% if user.avatarPath %}
+                                <button type="submit" form="deletePhotoForm" class="btn btn-danger">Eliminar</button>
+                            {% endif %}
+                        </div>
+                    {{ form_end(photoForm) }}
+                    {% if user.avatarPath %}
+                        <form id="deletePhotoForm" method="post" action="{{ path('app_profile_photo_delete') }}" class="d-none">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_profile_photo_' ~ user.id) }}">
+                        </form>
+                    {% endif %}
+                {% elseif activeTab == 'password' %}
+                    {{ form_start(passwordForm, { attr: { novalidate: 'novalidate' } }) }}
+                        <div class="form-group">
+                            {{ form_label(passwordForm.currentPassword) }}
+                            {{ form_widget(passwordForm.currentPassword, { attr: { class: 'form-control' ~ (passwordForm.currentPassword.vars.errors|length ? ' is-invalid' : '') } }) }}
+                            {% if passwordForm.currentPassword.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(passwordForm.currentPassword) }}</div>{% endif %}
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                {{ form_label(passwordForm.newPassword.first) }}
+                                {{ form_widget(passwordForm.newPassword.first, { attr: { class: 'form-control' ~ (passwordForm.newPassword.first.vars.errors|length ? ' is-invalid' : '') } }) }}
+                                {% if passwordForm.newPassword.first.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(passwordForm.newPassword.first) }}</div>{% endif %}
+                            </div>
+                            <div class="form-group col-md-6">
+                                {{ form_label(passwordForm.newPassword.second) }}
+                                {{ form_widget(passwordForm.newPassword.second, { attr: { class: 'form-control' ~ (passwordForm.newPassword.second.vars.errors|length ? ' is-invalid' : '') } }) }}
+                                {% if passwordForm.newPassword.second.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(passwordForm.newPassword.second) }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+                            <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+                            <a href="{{ path('app_home') }}" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    {{ form_end(passwordForm) }}
+                {% else %}
+                    {{ form_start(infoForm, { attr: { novalidate: 'novalidate' } }) }}
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                {{ form_label(infoForm.fullName) }}
+                                {{ form_widget(infoForm.fullName, { attr: { class: 'form-control' ~ (infoForm.fullName.vars.errors|length ? ' is-invalid' : '') } }) }}
+                                {% if infoForm.fullName.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(infoForm.fullName) }}</div>{% endif %}
+                            </div>
+                            <div class="form-group col-md-6">
+                                {{ form_label(infoForm.email) }}
+                                {{ form_widget(infoForm.email, { attr: { class: 'form-control' ~ (infoForm.email.vars.errors|length ? ' is-invalid' : '') } }) }}
+                                {% if infoForm.email.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(infoForm.email) }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                {{ form_label(infoForm.phone) }}
+                                {{ form_widget(infoForm.phone, { attr: { class: 'form-control' } }) }}
+                            </div>
+                            <div class="form-group col-md-6">
+                                {{ form_label(infoForm.jobTitle) }}
+                                {{ form_widget(infoForm.jobTitle, { attr: { class: 'form-control' } }) }}
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+                            <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+                            <a href="{{ path('app_home') }}" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    {{ form_end(infoForm) }}
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

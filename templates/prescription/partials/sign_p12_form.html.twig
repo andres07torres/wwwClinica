@@ -1,0 +1,26 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="alert alert-light border small mb-3">
+        Receta: <strong>{{ rx.prescriptionCode }}</strong> &middot; {{ rx.patient.fullName }} &middot; {{ rx.medication }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.p12File) }}
+        {{ form_widget(form.p12File, { attr: { class: 'form-control-file' ~ (form.p12File.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.p12File.vars.errors|length %}<div class="invalid-feedback d-block">{{ form_errors(form.p12File) }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.p12Password) }}
+        {{ form_widget(form.p12Password, { attr: { class: 'form-control' ~ (form.p12Password.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.p12Password.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.p12Password) }}</div>{% endif %}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path('app_rx_pdf_list') }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

@@ -65,6 +65,18 @@ class Prescription
     #[ORM\Column]
     private \DateTimeImmutable $prescribedAt;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isDigitallySigned = false;
+
+    #[ORM\Column(length: 160, nullable: true)]
+    private ?string $digitalSignerCn = null;
+
+    #[ORM\Column(length: 128, nullable: true)]
+    private ?string $digitalSignatureHash = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $digitallySignedAt = null;
+
     public function __construct()
     {
         $this->prescribedAt = new \DateTimeImmutable();
@@ -234,5 +246,53 @@ class Prescription
     public function getPrescribedAt(): \DateTimeImmutable
     {
         return $this->prescribedAt;
+    }
+
+    public function isDigitallySigned(): bool
+    {
+        return $this->isDigitallySigned;
+    }
+
+    public function setIsDigitallySigned(bool $isDigitallySigned): static
+    {
+        $this->isDigitallySigned = $isDigitallySigned;
+
+        return $this;
+    }
+
+    public function getDigitalSignerCn(): ?string
+    {
+        return $this->digitalSignerCn;
+    }
+
+    public function setDigitalSignerCn(?string $digitalSignerCn): static
+    {
+        $this->digitalSignerCn = $digitalSignerCn;
+
+        return $this;
+    }
+
+    public function getDigitalSignatureHash(): ?string
+    {
+        return $this->digitalSignatureHash;
+    }
+
+    public function setDigitalSignatureHash(?string $digitalSignatureHash): static
+    {
+        $this->digitalSignatureHash = $digitalSignatureHash;
+
+        return $this;
+    }
+
+    public function getDigitallySignedAt(): ?\DateTimeImmutable
+    {
+        return $this->digitallySignedAt;
+    }
+
+    public function setDigitallySignedAt(?\DateTimeImmutable $digitallySignedAt): static
+    {
+        $this->digitallySignedAt = $digitallySignedAt;
+
+        return $this;
     }
 }
