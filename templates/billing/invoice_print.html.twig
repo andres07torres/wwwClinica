@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Factura {{ invoice.invoiceNumber }} | Sanuvela</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #0f172a; margin: 32px; font-size: 14px; }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #0369a1; padding-bottom: 12px; margin-bottom: 20px; }
+        .brand { font-size: 20px; font-weight: 700; color: #0369a1; }
+        .box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px; margin-bottom: 16px; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .totals { width: 280px; margin-left: auto; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; }
+        .actions { margin-top: 24px; }
+        @media print { .actions { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="brand">Sanuvela Clínica</div>
+            <div>Comprobante Electrónico (RIDE)</div>
+        </div>
+        <div style="text-align: right;">
+            <strong>Factura: {{ invoice.invoiceNumber }}</strong><br>
+            <span>Fecha: {{ invoice.issuedAt|date('d/m/Y H:i') }}</span><br>
+            <span>Estado: {{ invoice.authStatus }}</span>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="row"><span><strong>Cliente / Razón Social:</strong> {{ invoice.customerName }}</span><span><strong>RUC / Cédula:</strong> {{ invoice.customerDocument }}</span></div>
+        <div class="row"><span><strong>Paciente:</strong> {{ invoice.patient.fullName }}</span><span><strong>NHC:</strong> {{ invoice.patient.nhc ?? invoice.patient.documentNumber }}</span></div>
+        <div><strong>Clave de autorización:</strong> <code>{{ invoice.authorizationKey }}</code></div>
+    </div>
+
+    <div class="totals">
+        <div class="row"><span>Subtotal:</span><span>${{ invoice.subtotal|number_format(2) }}</span></div>
+        <div class="row"><span>Impuestos / IVA:</span><span>${{ invoice.taxAmount|number_format(2) }}</span></div>
+        <div class="row" style="border-top: 1px solid #cbd5e1; padding-top: 6px; font-weight: 700;"><span>Total:</span><span>${{ invoice.total|number_format(2) }}</span></div>
+    </div>
+
+    <div class="actions">
+        <button type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+</body>
+</html>

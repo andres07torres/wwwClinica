@@ -1,0 +1,87 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Facturación electrónica | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+<div data-controller="modal-form" data-action="submit->modal-form#submit">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mb-2 mb-md-0">
+            <div class="small text-muted mb-1">
+                <span>Facturación y Caja</span>
+                <span class="mx-1">/</span>
+                <span class="font-weight-bold text-dark">Facturación electrónica</span>
+            </div>
+            <h1 class="h4 font-weight-bold text-dark mb-1">Facturación electrónica</h1>
+            <p class="text-muted small mb-0">Emisión de comprobantes electrónicos, clave de autorización e impresión RIDE.</p>
+        </div>
+
+        <a href="{{ path('app_billing_invoices_new') }}" class="btn btn-clinic btn-sm" data-modal-url="{{ path('app_billing_invoices_new') }}" data-modal-title="Emitir factura electrónica" data-action="click->modal-form#open">
+            Nueva factura
+        </a>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex flex-wrap justify-content-between align-items-center">
+            {% include 'admission/partials/table_search.html.twig' with {
+                action: path('app_billing_invoices'),
+                search: search,
+                placeholder: 'Buscar por número de factura, cliente, RUC o paciente...',
+                ariaLabel: 'Buscar factura electrónica'
+            } %}
+
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Factura</th>
+                        <th class="small text-uppercase text-muted border-top-0">Cliente / Paciente</th>
+                        <th class="small text-uppercase text-muted border-top-0">Total</th>
+                        <th class="small text-uppercase text-muted border-top-0">Autorización</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">RIDE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in invoices %}
+                        <tr>
+                            <td class="align-middle"><span class="badge badge-clinic-info">{{ inv.invoiceNumber }}</span></td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ inv.customerName }} ({{ inv.customerDocument }})</div>
+                                <div class="text-muted">Paciente: {{ inv.patient.fullName }} &middot; {{ inv.issuedAt|date('d/m/Y H:i') }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">${{ inv.total|number_format(2) }}</div>
+                                <div class="text-muted">Sub ${{ inv.subtotal|number_format(2) }} + IVA ${{ inv.taxAmount|number_format(2) }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                <span class="badge badge-clinic-success">{{ inv.authStatus }}</span>
+                                <div class="text-muted text-monospace small mt-1">{{ inv.authorizationKey }}</div>
+                            </td>
+                            <td class="align-middle text-right">
+                                <a href="{{ path('app_billing_invoice_print', { id: inv.id }) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Imprimir</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay facturas electrónicas emitidas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'admission/partials/modal.html.twig' %}
+</div>
+{% endblock %}

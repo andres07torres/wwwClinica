@@ -132,13 +132,13 @@
             <div class="sidebar-section-title">Administrativos y financieros</div>
 
             {{ nav.module_menu('menuFacturacion', 'Facturación y Caja', [
-                'Tarifarios',
-                'Cobros y copagos',
-                'Facturación electrónica',
-                'Medios de pago',
-                'Cierre de caja',
-                'Notas de crédito'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>') }}
+                { label: 'Tarifarios', href: path('app_billing_tariffs'), active: app.request.attributes.get('_route') in ['app_billing_tariffs', 'app_billing_tariffs_new'] },
+                { label: 'Cobros y copagos', href: path('app_billing_payments'), active: app.request.attributes.get('_route') in ['app_billing_payments', 'app_billing_payments_new'] },
+                { label: 'Facturación electrónica', href: path('app_billing_invoices'), active: app.request.attributes.get('_route') in ['app_billing_invoices', 'app_billing_invoices_new', 'app_billing_invoice_print'] },
+                { label: 'Medios de pago', href: path('app_billing_methods'), active: app.request.attributes.get('_route') in ['app_billing_methods', 'app_billing_methods_new'] },
+                { label: 'Cierre de caja', href: path('app_billing_cash_close'), active: app.request.attributes.get('_route') in ['app_billing_cash_close', 'app_billing_cash_close_new'] },
+                { label: 'Notas de crédito', href: path('app_billing_credit_notes'), active: app.request.attributes.get('_route') in ['app_billing_credit_notes', 'app_billing_credit_notes_new'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>', app.request.attributes.get('_route') starts with 'app_billing_') }}
 
             {{ nav.module_menu('menuSeguros', 'Seguros y Convenios', [
                 'Aseguradoras y planes',

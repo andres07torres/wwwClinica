@@ -1,0 +1,59 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-5">
+            {{ form_label(form.shift) }}
+            {{ form_widget(form.shift, { attr: { class: 'form-control' ~ (form.shift.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.shift.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.shift) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-7">
+            {{ form_label(form.closedBy) }}
+            {{ form_widget(form.closedBy, { attr: { class: 'form-control' ~ (form.closedBy.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.closedBy.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.closedBy) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.openingAmount) }}
+            {{ form_widget(form.openingAmount, { attr: { class: 'form-control' ~ (form.openingAmount.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.openingAmount.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.openingAmount) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.cashTotal) }}
+            {{ form_widget(form.cashTotal, { attr: { class: 'form-control' ~ (form.cashTotal.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.cashTotal.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.cashTotal) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            {{ form_label(form.cardTotal) }}
+            {{ form_widget(form.cardTotal, { attr: { class: 'form-control' ~ (form.cardTotal.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.cardTotal.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.cardTotal) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-4">
+            {{ form_label(form.transferTotal) }}
+            {{ form_widget(form.transferTotal, { attr: { class: 'form-control' ~ (form.transferTotal.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.transferTotal.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.transferTotal) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-4">
+            {{ form_label(form.declaredAmount) }}
+            {{ form_widget(form.declaredAmount, { attr: { class: 'form-control' ~ (form.declaredAmount.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.declaredAmount.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.declaredAmount) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.notes) }}
+        {{ form_widget(form.notes, { attr: { class: 'form-control' } }) }}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path(backRoute|default('app_billing_cash_close')) }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}
