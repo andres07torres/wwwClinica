@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
     static targets = [
+        'alert',
         'email',
         'emailError',
         'password',
@@ -11,6 +12,22 @@ export default class extends Controller {
         'forgotNotice',
         'meterBar',
     ];
+
+    connect() {
+        if (this.hasAlertTarget) {
+            this.alertTimer = setTimeout(() => {
+                this.alertTargets.forEach((alert) => {
+                    alert.classList.add('d-none');
+                });
+            }, 5000);
+        }
+    }
+
+    disconnect() {
+        if (this.alertTimer) {
+            clearTimeout(this.alertTimer);
+        }
+    }
 
     togglePassword(event) {
         const button = event.currentTarget;

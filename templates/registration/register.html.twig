@@ -6,18 +6,18 @@
     <h2 class="auth-form-title mb-1">Crea tu cuenta</h2>
     <p class="auth-form-sub mb-4">Completa tus datos para solicitar acceso.</p>
 
-    {{ form_start(registrationForm, {
-        attr: {
-            novalidate: 'novalidate',
-            'data-controller': 'auth-form',
-            'data-action': 'submit->auth-form#validateRegister'
-        }
-    }) }}
-        {% if not registrationForm.vars.valid %}
-            <div class="alert alert-danger" role="alert">
-                Revise los datos ingresados para continuar.
-            </div>
-        {% endif %}
+    <div data-controller="auth-form">
+        {{ form_start(registrationForm, {
+            attr: {
+                novalidate: 'novalidate',
+                'data-action': 'submit->auth-form#validateRegister'
+            }
+        }) }}
+            {% if not registrationForm.vars.valid %}
+                <div class="alert alert-danger" role="alert" data-auth-form-target="alert">
+                    Revise los datos ingresados para continuar.
+                </div>
+            {% endif %}
 
         <div class="form-group">
             {{ form_label(registrationForm.fullName) }}
@@ -121,6 +121,7 @@
             Crear cuenta
         </button>
     {{ form_end(registrationForm) }}
+    </div>
 
     <hr class="auth-divider my-4">
 

@@ -6,20 +6,20 @@
     <h2 class="auth-form-title mb-1">Bienvenido de vuelta</h2>
     <p class="auth-form-sub mb-4">Ingresa con tu correo y contraseña.</p>
 
-    {% if error %}
-        <div class="alert alert-danger" role="alert">
-            {{ error.messageKey|trans(error.messageData, 'security') }}
-        </div>
-    {% endif %}
+    <div data-controller="auth-form">
+        {% if error %}
+            <div class="alert alert-danger" role="alert" data-auth-form-target="alert">
+                {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
 
-    <form
-        method="post"
-        action="{{ path('app_login') }}"
-        novalidate
-        data-turbo="false"
-        data-controller="auth-form"
-        data-action="submit->auth-form#validateLogin"
-    >
+        <form
+            method="post"
+            action="{{ path('app_login') }}"
+            novalidate
+            data-turbo="false"
+            data-action="submit->auth-form#validateLogin"
+        >
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
         <div class="form-group">
@@ -96,6 +96,7 @@
             Contacta al administrador de la clínica para restablecer tu contraseña.
         </div>
     </form>
+    </div>
 
     <hr class="auth-divider my-4">
 
