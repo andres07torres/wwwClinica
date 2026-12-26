@@ -1,0 +1,10 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% block title %}Nueva receta | Sanuvela{% endblock %}
+{% block dashboard_content %}
+    <div class="card border-0 shadow-sm" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <h1 class="h4 font-weight-bold mb-3">Nueva receta (e-Rx)</h1>
+            {% include 'prescription/partials/rx_form.html.twig' with { isModal: false } %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Receta {{ rx.prescriptionCode }} | Sanuvela{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="max-width: 780px;">
+    <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+        <a href="{{ path('app_rx_pdf_list') }}" class="btn btn-secondary btn-sm">Volver</a>
+        <button type="button" class="btn btn-clinic btn-sm" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+    <div class="card border shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+                <div>
+                    <img src="{{ asset('images/logos/sanuvela-horizontal-color-240.webp') }}" alt="Sanuvela" height="36" class="mb-2">
+                    <div class="small text-muted">Receta Médica Electrónica</div>
+                </div>
+                <div class="text-right">
+                    <div class="font-weight-bold">{{ rx.prescriptionCode }}</div>
+                    <div class="small text-muted">{{ rx.prescribedAt|date('d/m/Y H:i') }}</div>
+                </div>
+            </div>
+
+            <div class="row mb-4 small">
+                <div class="col-sm-6 mb-2">
+                    <div class="text-muted">Paciente</div>
+                    <div class="font-weight-bold">{{ rx.patient.fullName }}</div>
+                    <div class="text-muted">{{ rx.patient.documentType }}: {{ rx.patient.documentNumber }} &middot; {{ rx.patient.nhc ?? '' }}</div>
+                </div>
+                <div class="col-sm-6 mb-2 text-sm-right">
+                    <div class="text-muted">Médico prescriptor</div>
+                    <div class="font-weight-bold">{{ rx.doctorName }}</div>
+                </div>
+            </div>
+
+            <div class="p-3 border rounded mb-4">
+                <div class="small text-uppercase text-muted font-weight-bold mb-1">Rx / Prescripción</div>
+                <div class="h5 font-weight-bold mb-2">{{ rx.medication }}</div>
+                <div class="mb-1"><strong>Dosis:</strong> {{ rx.dosage }}</div>
+                <div class="mb-1"><strong>Frecuencia:</strong> {{ rx.frequency }}</div>
+                <div class="mb-1"><strong>Duración:</strong> {{ rx.durationDays }} días</div>
+                {% if rx.instructions %}
+                    <div class="mt-2 pt-2 border-top small"><strong>Indicaciones:</strong> {{ rx.instructions }}</div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-end pt-4 mt-4 border-top small text-muted">
+                <div>Estado: <strong>{{ rx.validationStatus }}</strong></div>
+                <div class="text-center" style="min-width: 200px;">
+                    <div class="border-top pt-1">{{ rx.doctorName }}</div>
+                    <div>Firma y sello</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

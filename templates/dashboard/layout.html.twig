@@ -106,12 +106,12 @@
             ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>', app.request.attributes.get('_route') starts with 'app_hce_') }}
 
             {{ nav.module_menu('menuRecetas', 'Recetas (e-Rx)', [
-                'Nueva receta',
-                'Validación clínica',
-                'Historial farmacológico',
-                'Renovaciones',
-                'Emisión PDF'
-            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>') }}
+                { label: 'Nueva receta', href: path('app_rx_index'), active: app.request.attributes.get('_route') in ['app_rx_index', 'app_rx_new'] },
+                { label: 'Validación clínica', href: path('app_rx_validation'), active: app.request.attributes.get('_route') == 'app_rx_validation' },
+                { label: 'Historial farmacológico', href: path('app_rx_history'), active: app.request.attributes.get('_route') == 'app_rx_history' },
+                { label: 'Renovaciones', href: path('app_rx_renewals'), active: app.request.attributes.get('_route') == 'app_rx_renewals' },
+                { label: 'Emisión PDF', href: path('app_rx_pdf_list'), active: app.request.attributes.get('_route') in ['app_rx_pdf_list', 'app_rx_print'] }
+            ], '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>', app.request.attributes.get('_route') starts with 'app_rx_') }}
 
             {{ nav.module_menu('menuLaboratorio', 'Laboratorio e Imágenes', [
                 'Órdenes de exámenes',

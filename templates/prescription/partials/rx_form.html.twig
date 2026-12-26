@@ -1,0 +1,52 @@
+{{ form_start(form, { action: formAction, attr: { novalidate: 'novalidate' } }) }}
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            {{ form_label(form.patient) }}
+            {{ form_widget(form.patient, { attr: { class: 'form-control' ~ (form.patient.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.patient.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.patient) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-6">
+            {{ form_label(form.doctorName) }}
+            {{ form_widget(form.doctorName, { attr: { class: 'form-control' ~ (form.doctorName.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.doctorName.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.doctorName) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.medication) }}
+        {{ form_widget(form.medication, { attr: { class: 'form-control' ~ (form.medication.vars.errors|length ? ' is-invalid' : '') } }) }}
+        {% if form.medication.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.medication) }}</div>{% endif %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            {{ form_label(form.dosage) }}
+            {{ form_widget(form.dosage, { attr: { class: 'form-control' ~ (form.dosage.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.dosage.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.dosage) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-5">
+            {{ form_label(form.frequency) }}
+            {{ form_widget(form.frequency, { attr: { class: 'form-control' ~ (form.frequency.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.frequency.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.frequency) }}</div>{% endif %}
+        </div>
+        <div class="form-group col-md-3">
+            {{ form_label(form.durationDays) }}
+            {{ form_widget(form.durationDays, { attr: { class: 'form-control' ~ (form.durationDays.vars.errors|length ? ' is-invalid' : '') } }) }}
+            {% if form.durationDays.vars.errors|length %}<div class="invalid-feedback">{{ form_errors(form.durationDays) }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="form-group mb-3">
+        {{ form_label(form.instructions) }}
+        {{ form_widget(form.instructions, { attr: { class: 'form-control' } }) }}
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center pt-3 border-top">
+        <button type="submit" class="btn btn-clinic mr-2">Guardar</button>
+        {% if isModal|default(false) %}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        {% else %}
+            <a href="{{ path('app_rx_index') }}" class="btn btn-secondary">Cancelar</a>
+        {% endif %}
+    </div>
+{{ form_end(form) }}

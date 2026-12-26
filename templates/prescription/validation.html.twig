@@ -1,0 +1,85 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block title %}Validación clínica | Sanuvela{% endblock %}
+
+{% block dashboard_content %}
+    <div class="mb-3">
+        <div class="small text-muted mb-1">
+            <span>Recetas (e-Rx)</span>
+            <span class="mx-1">/</span>
+            <span class="font-weight-bold text-dark">Validación clínica</span>
+        </div>
+        <h1 class="h4 font-weight-bold text-dark mb-1">Validación clínica</h1>
+        <p class="text-muted small mb-0">Verificación de alergias activas y aprobación farmacéutica/clínica.</p>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm" data-controller="table-refresh">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
+            <span class="small font-weight-bold text-muted">Recetas para validación</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" data-table-refresh-target="button" data-action="click->table-refresh#refresh" title="Actualizar tabla" aria-label="Actualizar tabla">
+                <svg data-table-refresh-target="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+        </div>
+
+        <div class="table-responsive" data-table-refresh-target="container">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="small text-uppercase text-muted border-top-0">Receta / Paciente</th>
+                        <th class="small text-uppercase text-muted border-top-0">Prescripción</th>
+                        <th class="small text-uppercase text-muted border-top-0">Alertas de alergia</th>
+                        <th class="small text-uppercase text-muted border-top-0">Estado</th>
+                        <th class="small text-uppercase text-muted border-top-0 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rx in prescriptions %}
+                        {% set allergies = allergiesByPatient[rx.patient.id]|default([]) %}
+                        <tr>
+                            <td class="align-middle">
+                                <div class="font-weight-bold text-dark">{{ rx.patient.fullName }}</div>
+                                <div class="small text-muted">{{ rx.prescriptionCode }} &middot; {{ rx.doctorName }}</div>
+                            </td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold text-dark">{{ rx.medication }}</div>
+                                <div class="text-muted">{{ rx.dosage }} &middot; {{ rx.frequency }}</div>
+                            </td>
+                            <td class="align-middle">
+                                {% if allergies is not empty %}
+                                    {% for al in allergies %}
+                                        <span class="badge badge-clinic-danger mr-1">{{ al.allergen }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="badge badge-clinic-neutral">Sin alergias activas</span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge {{ rx.validationStatus == 'Validada' ? 'badge-clinic-success' : (rx.validationStatus == 'Observada' ? 'badge-clinic-danger' : 'badge-clinic-warning') }}">
+                                    {{ rx.validationStatus }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-right text-nowrap">
+                                <form method="post" action="{{ path('app_rx_validate_action', { id: rx.id }) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('validate_rx_' ~ rx.id) }}">
+                                    <button type="submit" name="status" value="Validada" class="btn btn-sm btn-clinic mr-1">Validar</button>
+                                    <button type="submit" name="status" value="Observada" class="btn btn-sm btn-outline-danger">Observar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay recetas para validar.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
