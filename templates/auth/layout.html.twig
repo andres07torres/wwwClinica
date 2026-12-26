@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="container-fluid px-0 auth-wrapper">
+    <div class="row no-gutters auth-wrapper">
+        <div class="d-none d-lg-flex col-lg-6 auth-brand-panel flex-column justify-content-between">
+            <img
+                src="{{ asset('images/auth-doctor.webp') }}"
+                alt=""
+                class="auth-brand-bg"
+                aria-hidden="true"
+            >
+            <div class="auth-brand-overlay" aria-hidden="true"></div>
+
+            <div class="auth-brand-layer">
+                <img
+                    src="{{ asset('images/logos/sanuvela-horizontal-blanco-480.webp') }}"
+                    alt="Sanuvela"
+                    class="auth-logo img-fluid"
+                >
+            </div>
+
+            <div class="auth-brand-hero auth-brand-layer">
+                <h1 class="auth-brand-title">Sistema de gestión clínica</h1>
+                <p class="auth-brand-subtitle">
+                    Recepción, consulta, caja y farmacia en un mismo lugar para el trabajo diario del equipo médico.
+                </p>
+
+                <ul class="list-unstyled auth-module-list mt-4 mb-0">
+                    <li class="auth-module-item">
+                        <strong>Recepción y agenda</strong>
+                        <span>Control de citas y admisión de pacientes</span>
+                    </li>
+                    <li class="auth-module-item">
+                        <strong>Consulta médica</strong>
+                        <span>Historia clínica y seguimiento</span>
+                    </li>
+                    <li class="auth-module-item">
+                        <strong>Caja y facturación</strong>
+                        <span>Cobros, comprobantes y cierre diario</span>
+                    </li>
+                    <li class="auth-module-item">
+                        <strong>Farmacia</strong>
+                        <span>Inventario y despacho de recetas</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="auth-brand-layer">
+                <p class="auth-brand-footer mb-0">
+                    &copy; {{ 'now'|date('Y') }} Sanuvela. Todos los derechos reservados.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6 auth-form-panel d-flex align-items-center justify-content-center p-4 p-md-5">
+            <div class="auth-form-card">
+                <div class="d-lg-none text-center mb-4">
+                    <img
+                        src="{{ asset('images/logos/sanuvela-horizontal-color-240.webp') }}"
+                        alt="Sanuvela"
+                        class="auth-mobile-logo img-fluid"
+                    >
+                </div>
+
+                {% block auth_content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

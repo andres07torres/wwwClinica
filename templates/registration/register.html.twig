@@ -1,0 +1,131 @@
+{% extends 'auth/layout.html.twig' %}
+
+{% block title %}Crear cuenta | Sanuvela{% endblock %}
+
+{% block auth_content %}
+    <h2 class="auth-form-title mb-1">Crea tu cuenta</h2>
+    <p class="auth-form-sub mb-4">Completa tus datos para solicitar acceso.</p>
+
+    {{ form_start(registrationForm, {
+        attr: {
+            novalidate: 'novalidate',
+            'data-controller': 'auth-form',
+            'data-action': 'submit->auth-form#validateRegister'
+        }
+    }) }}
+        {% if not registrationForm.vars.valid %}
+            <div class="alert alert-danger" role="alert">
+                Revise los datos ingresados para continuar.
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            {{ form_label(registrationForm.fullName) }}
+            {{ form_widget(registrationForm.fullName, {
+                attr: {
+                    class: 'form-control' ~ (registrationForm.fullName.vars.errors|length ? ' is-invalid' : '')
+                }
+            }) }}
+            {% if registrationForm.fullName.vars.errors|length %}
+                <div class="invalid-feedback">
+                    {{ form_errors(registrationForm.fullName) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(registrationForm.email) }}
+            {{ form_widget(registrationForm.email, {
+                attr: {
+                    class: 'form-control' ~ (registrationForm.email.vars.errors|length ? ' is-invalid' : '')
+                }
+            }) }}
+            {% if registrationForm.email.vars.errors|length %}
+                <div class="invalid-feedback">
+                    {{ form_errors(registrationForm.email) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form_label(registrationForm.plainPassword.first) }}
+            <div class="auth-pw-wrap">
+                {{ form_widget(registrationForm.plainPassword.first, {
+                    attr: {
+                        class: 'form-control auth-pw-input' ~ (registrationForm.plainPassword.first.vars.errors|length ? ' is-invalid' : ''),
+                        'data-auth-form-target': 'password',
+                        'data-action': 'input->auth-form#updateStrength'
+                    }
+                }) }}
+                <button
+                    type="button"
+                    class="auth-pw-toggle"
+                    data-target-id="{{ registrationForm.plainPassword.first.vars.id }}"
+                    data-action="click->auth-form#togglePassword"
+                    aria-label="Mostrar contraseña"
+                >Mostrar</button>
+            </div>
+            <div class="auth-meter mt-2" aria-hidden="true">
+                <span class="auth-meter-bar" data-auth-form-target="meterBar"></span>
+                <span class="auth-meter-bar" data-auth-form-target="meterBar"></span>
+                <span class="auth-meter-bar" data-auth-form-target="meterBar"></span>
+                <span class="auth-meter-bar" data-auth-form-target="meterBar"></span>
+            </div>
+            <small class="form-text text-muted">
+                Mínimo 8 caracteres, con mayúsculas, números y símbolos.
+            </small>
+            {% if registrationForm.plainPassword.first.vars.errors|length %}
+                <div class="invalid-feedback d-block">
+                    {{ form_errors(registrationForm.plainPassword.first) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group mb-3">
+            {{ form_label(registrationForm.plainPassword.second) }}
+            {{ form_widget(registrationForm.plainPassword.second, {
+                attr: {
+                    class: 'form-control' ~ (registrationForm.plainPassword.second.vars.errors|length ? ' is-invalid' : '')
+                }
+            }) }}
+            {% if registrationForm.plainPassword.second.vars.errors|length %}
+                <div class="invalid-feedback">
+                    {{ form_errors(registrationForm.plainPassword.second) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group mb-4">
+            <div class="custom-control custom-checkbox">
+                {{ form_widget(registrationForm.agreeTerms, {
+                    attr: {
+                        class: 'custom-control-input' ~ (registrationForm.agreeTerms.vars.errors|length ? ' is-invalid' : ''),
+                        'data-auth-form-target': 'terms'
+                    }
+                }) }}
+                {{ form_label(registrationForm.agreeTerms, null, {
+                    label_attr: { class: 'custom-control-label auth-terms-label' }
+                }) }}
+                {% if registrationForm.agreeTerms.vars.errors|length %}
+                    <div class="invalid-feedback d-block">
+                        {{ form_errors(registrationForm.agreeTerms) }}
+                    </div>
+                {% endif %}
+                <div class="invalid-feedback d-none" data-auth-form-target="termsError">
+                    Debe aceptar todos los términos para registrarse.
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-clinic btn-block" type="submit">
+            Crear cuenta
+        </button>
+    {{ form_end(registrationForm) }}
+
+    <hr class="auth-divider my-4">
+
+    <p class="auth-helper-text text-center mb-0">
+        ¿Ya tienes una cuenta?
+        <a href="{{ path('app_login') }}" class="auth-link font-weight-bold">Inicia sesión</a>
+    </p>
+{% endblock %}

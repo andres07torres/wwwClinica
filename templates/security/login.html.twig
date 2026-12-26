@@ -1,0 +1,106 @@
+{% extends 'auth/layout.html.twig' %}
+
+{% block title %}Iniciar sesión | Sanuvela{% endblock %}
+
+{% block auth_content %}
+    <h2 class="auth-form-title mb-1">Bienvenido de vuelta</h2>
+    <p class="auth-form-sub mb-4">Ingresa con tu correo y contraseña.</p>
+
+    {% if error %}
+        <div class="alert alert-danger" role="alert">
+            {{ error.messageKey|trans(error.messageData, 'security') }}
+        </div>
+    {% endif %}
+
+    <form
+        method="post"
+        action="{{ path('app_login') }}"
+        novalidate
+        data-turbo="false"
+        data-controller="auth-form"
+        data-action="submit->auth-form#validateLogin"
+    >
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <div class="form-group">
+            <label for="inputEmail">Correo</label>
+            <input
+                type="email"
+                value="{{ last_username }}"
+                name="_username"
+                id="inputEmail"
+                class="form-control"
+                placeholder="nombre@clinica.ec"
+                autocomplete="email"
+                required
+                autofocus
+                data-auth-form-target="email"
+            >
+            <div class="invalid-feedback d-none" data-auth-form-target="emailError">
+                Ingresa un correo válido.
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="inputPassword">Contraseña</label>
+            <div class="auth-pw-wrap">
+                <input
+                    type="password"
+                    name="_password"
+                    id="inputPassword"
+                    class="form-control auth-pw-input"
+                    autocomplete="current-password"
+                    required
+                    data-auth-form-target="password"
+                >
+                <button
+                    type="button"
+                    class="auth-pw-toggle"
+                    data-target-id="inputPassword"
+                    data-action="click->auth-form#togglePassword"
+                    aria-label="Mostrar contraseña"
+                >Mostrar</button>
+            </div>
+            <div class="invalid-feedback d-none" data-auth-form-target="passwordError">
+                Ingresa tu contraseña.
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+            <div class="custom-control custom-checkbox mr-2">
+                <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="acceptTerms"
+                    name="_accept_terms"
+                    required
+                    data-auth-form-target="terms"
+                >
+                <label class="custom-control-label auth-terms-label" for="acceptTerms">
+                    Acepto los términos y condiciones
+                </label>
+            </div>
+            <a href="#olvide-contrasena" class="auth-link" data-action="click->auth-form#toggleForgot">
+                ¿Olvidó su contraseña?
+            </a>
+            <div class="invalid-feedback d-none w-100 mt-1" data-auth-form-target="termsError">
+                Debes aceptar los términos y condiciones para iniciar sesión.
+            </div>
+        </div>
+
+        <button class="btn btn-clinic btn-block" type="submit">
+            Iniciar sesión
+        </button>
+
+        <div class="auth-notice d-none mt-3" role="status" data-auth-form-target="forgotNotice">
+            Contacta al administrador de la clínica para restablecer tu contraseña.
+        </div>
+    </form>
+
+    <hr class="auth-divider my-4">
+
+    <p class="auth-helper-text text-center mb-0">
+        ¿No tienes una cuenta?
+        <a href="{{ path('app_register') }}" class="auth-link font-weight-bold">Crear cuenta</a>
+    </p>
+{% endblock %}
