@@ -9,13 +9,13 @@ if [ -d /var/www/public_build ]; then
     cp -r /var/www/public_build/. /var/www/html/public/build/
 fi
 
-chown -R www-data:www-data /var/www/html/var
-
 php /var/www/html/bin/console assets:install /var/www/html/public --no-interaction || true
 php /var/www/html/bin/console cache:clear --no-interaction
 
 if [ -d /var/www/html/migrations ] && [ "$(ls -A /var/www/html/migrations 2>/dev/null)" ]; then
     php /var/www/html/bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 fi
+
+chown -R www-data:www-data /var/www/html/var
 
 exec "$@"
