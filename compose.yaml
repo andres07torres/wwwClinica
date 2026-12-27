@@ -1,23 +1,4 @@
 services:
-  db:
-    image: mysql:8.0
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-db_clinica}
-      MYSQL_USER: ${MYSQL_USER:-app}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-!ChangeMe!}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-!ChangeRootMe!}
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-!ChangeRootMe!}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    volumes:
-      - db_data:/var/lib/mysql:rw
-    networks:
-      - clinica_internal
-
   app:
     build:
       context: .
@@ -29,12 +10,9 @@ services:
       APP_SECRET: ${APP_SECRET:-!ChangeMe!}
       DEFAULT_URI: ${APP_DEFAULT_URI:-https://clinica.example.com}
       TRUSTED_PROXIES: 127.0.0.1,REMOTE_ADDR,172.16.0.0/12,10.0.0.0/8
-      DATABASE_URL: ${DOCKER_DATABASE_URL:-mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@db:3306/${MYSQL_DATABASE:-db_clinica}?serverVersion=8.0.32&charset=utf8mb4}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-mysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD:-!ChangeMe!}@bd_mysql:3306/${MYSQL_DATABASE:-db_clinica}?serverVersion=8.0.32&charset=utf8mb4}
       MAILER_DSN: ${MAILER_DSN:-null://null}
       MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-doctrine://default?auto_setup=0}
-    depends_on:
-      db:
-        condition: service_healthy
     volumes:
       - ./src:/var/www/html/src
       - ./templates:/var/www/html/templates
@@ -44,12 +22,13 @@ services:
       - app_var:/var/www/html/var
     networks:
       - clinica_internal
+      - db_external
 
   web:
     image: nginx:1.27-alpine
     restart: unless-stopped
     ports:
-      - "${PORT:-8091}:80"
+      - "127.0.0.1:${PORT:-8091}:80"
     depends_on:
       - app
     volumes:
@@ -59,9 +38,11 @@ services:
       - clinica_internal
 
 volumes:
-  db_data:
   app_var:
 
 networks:
   clinica_internal:
     driver: bridge
+  db_external:
+    external: true
+    name: ${DB_NETWORK:-red_bd}
