@@ -4,8 +4,19 @@ export default class extends Controller {
     static targets = ['toggle', 'menu'];
 
     connect() {
+        this.hoverMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
         this.handleOutsideClickBound = this.handleOutsideClick.bind(this);
+        this.handleTouchStartBound = this.handleTouchStart.bind(this);
+        this.handleMouseEnterBound = this.open.bind(this);
+        this.handleMouseLeaveBound = this.scheduleClose.bind(this);
+
         document.addEventListener('click', this.handleOutsideClickBound);
+        document.addEventListener('touchstart', this.handleTouchStartBound, { passive: true });
+
+        if (this.hoverMedia.matches) {
+            this.element.addEventListener('mouseenter', this.handleMouseEnterBound);
+            this.element.addEventListener('mouseleave', this.handleMouseLeaveBound);
+        }
     }
 
     disconnect() {
@@ -13,6 +24,15 @@ export default class extends Controller {
             clearTimeout(this.closeTimer);
         }
         document.removeEventListener('click', this.handleOutsideClickBound);
+        document.removeEventListener('touchstart', this.handleTouchStartBound);
+        this.element.removeEventListener('mouseenter', this.handleMouseEnterBound);
+        this.element.removeEventListener('mouseleave', this.handleMouseLeaveBound);
+    }
+
+    handleTouchStart(event) {
+        if (!this.element.contains(event.target)) {
+            this.closeNow();
+        }
     }
 
     open() {
